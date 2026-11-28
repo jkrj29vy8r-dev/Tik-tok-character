@@ -43,15 +43,23 @@ export function castleFor(totalCoins) {
   return { index: idx, level: cur, next, progress: Math.max(0, Math.min(1, progress)) };
 }
 
-// Energie: 0–100. Scade încet în timp, crește cu gifturi și (puțin) cu like-uri/share-uri.
+// Energia e un joc al COMUNITĂȚII: like-urile și mesajele o țin plină, nu doar gifturile.
+// (Regulile TikTok penalizează presiunea pentru gifturi; așa, oricine îl poate ține treaz.)
 export const ENERGY = {
   max: 100,
-  decayPerMinute: 2.5, // ~40 de minute de la plin la gol fără nicio interacțiune
+  decayPerMinute: 3, // ~33 de minute de la plin la gol fără nicio interacțiune
   perCoin: 0.35, // 100 de monede ≈ +35%
-  perLikeBatch: 0.5, // per 100 like-uri
-  perShare: 1,
-  perFollow: 1.5,
-  wakeCoins: 30, // câte monede (dintr-un singur gift) îl trezesc din sicriu
+  perLike: 0.02, // 50 de like-uri ≈ +1%
+  perChat: 0.4, // un mesaj ≈ +0,4% (max. un mesaj / om / 20 s)
+  chatCooldownMs: 20_000,
+  perShare: 3,
+  perFollow: 3,
+  // Trezirea din sicriu: puncte adunate din orice interacțiune
+  wakePoints: 60,
+  wakePerCoin: 2, // 30 de monede trezesc singure
+  wakePerLike: 0.05, // ~1.200 de like-uri trezesc singure
+  wakePerChat: 2, // ~30 de mesaje trezesc singure
+  wakePerShare: 10,
 };
 
 export function energyMood(energy) {
@@ -70,15 +78,41 @@ export const MOOD_LABELS = {
   glorious: 'Glorios',
 };
 
-// Roluri speciale pe numele giftului (numele vin în engleză din TikTok).
-// "garlic" = giftul care îl „enervează” comic. Un gift ieftin și des → interacțiuni amuzante, frecvente.
-export const GIFT_ROLES = {
-  GG: 'garlic',
-  'Ice Cream Cone': 'garlic',
+// Reacții-semnătură: fiecare gift are mereu ACEEAȘI reacție (stil NPC) + efect vizual/sonor.
+// Cheia = numele giftului venit din TikTok (în engleză), cu litere mici.
+// fx: blood | music | garlic | heart | dragon | gold | stars | bats | lightning | bat_form | final_form
+export const GIFT_SIGNATURES = {
+  rose: { line: 'sig_rose', fx: 'blood' },
+  rosa: { line: 'sig_rose', fx: 'blood' },
+  tiktok: { line: 'sig_tiktok', fx: 'music' },
+  gg: { line: 'sig_garlic', fx: 'garlic', garlic: true },
+  'ice cream cone': { line: 'sig_garlic', fx: 'garlic', garlic: true },
+  'finger heart': { line: 'sig_finger_heart', fx: 'heart' },
+  'heart me': { line: 'sig_heart_me', fx: 'dragon', fanClub: true },
+  doughnut: { line: 'sig_doughnut', fx: 'blood' },
+  perfume: { line: 'sig_perfume', fx: 'stars' },
+  'hand hearts': { line: 'sig_hand_hearts', fx: 'heart' },
+  corgi: { line: 'sig_corgi', fx: 'bats' },
+  'money gun': { line: 'sig_money_gun', fx: 'gold' },
+  galaxy: { line: 'sig_galaxy', fx: 'stars' },
+  lion: { line: 'sig_lion', fx: 'bat_form', formSec: 25 },
+  universe: { line: 'sig_universe', fx: 'final_form', formSec: 40 },
 };
 
+export function giftSignature(giftName) {
+  return GIFT_SIGNATURES[String(giftName || '').trim().toLowerCase()] || null;
+}
+
+// Efect pentru gifturile fără semnătură, după valoare.
+export function tierFx(coins) {
+  if (coins >= 1000) return 'lightning';
+  if (coins >= 100) return 'gold';
+  if (coins >= 10) return 'bats';
+  return 'blood';
+}
+
 export function giftRole(giftName) {
-  return GIFT_ROLES[giftName] || null;
+  return giftSignature(giftName)?.garlic ? 'garlic' : null;
 }
 
 // Câte monede are un gift (TikTok trimite diamondCount per bucată).

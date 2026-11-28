@@ -35,6 +35,10 @@
       case 'social': return socialAlert(m);
       case 'levelUp': return levelUp(m);
       case 'rankCard': return rankCard(m);
+      case 'fx': return playFx(m.fx, m.count);
+      case 'join': return showJoin(m);
+      case 'throne': return coronation(m);
+      case 'giftStreak': return showCombo(m);
       case 'mvp': return socialAlert({ type: 'mvp', name: m.name });
       case 'wakeProgress': $('wakeFill').style.width = `${Math.round(m.progress * 100)}%`; return undefined;
       default: return undefined;
@@ -77,10 +81,27 @@
     $('punishment').textContent = s.punishment || '';
 
     const top = s.top || [];
-    $('top').classList.toggle('hidden', !top.length);
-    $('topList').innerHTML = top.map((t) => `<li><span>${esc(t.name)}</span><span>${fmt(t.coins)}</span></li>`).join('');
+    $('top').classList.toggle('hidden', !top.length && !s.throne);
+    $('king').classList.toggle('empty', !s.throne);
+    $('kingName').textContent = s.throne ? s.throne.name : 'Tronul e liber…';
+    $('kingCoins').textContent = s.throne ? fmt(s.throne.coins) : '';
+    $('kingCoins').style.display = s.throne ? '' : 'none';
+    $('topList').innerHTML = top.slice(1).map((t) => `<li><span>${esc(t.name)}</span><span>${fmt(t.coins)}</span></li>`).join('');
+
+    const form = s.form && s.form.until > Date.now() ? s.form.type : null;
+    if (form !== currentForm) {
+      stage.classList.remove(`form-${currentForm}`);
+      if (form) stage.classList.add(`form-${form}`);
+      currentForm = form;
+      $('formBanner').textContent = form === 'final_form' ? 'FORMA FINALĂ' : form === 'bat_form' ? 'CONTELE-LILIAC' : '';
+      $('formBanner').classList.toggle('hidden', !form);
+      clearTimeout(bannerTimer);
+      if (form) bannerTimer = setTimeout(() => $('formBanner').classList.add('hidden'), 3500);
+    }
   }
 
+  let currentForm = null;
+  let bannerTimer;
   let battleEndsAt = null;
   setInterval(() => {
     if (!battleEndsAt) return;
@@ -270,7 +291,7 @@
   function socialAlert(m) {
     const el = document.createElement('div');
     el.className = 'alert social';
-    const label = { follow: '🦇 a intrat în Ordin', share: '📜 a dus vestea', likes: '❤️ am ajuns la', mvp: '👑 MVP-ul bătăliei' }[m.type] || '';
+    const label = { follow: '🦇 a intrat în Ordin', share: '📜 a dus vestea', likes: '❤️ am ajuns la', mvp: '👑 MVP-ul bătăliei', fanclub: '🐉 a depus jurământul Ordinului' }[m.type] || '';
     el.innerHTML = `<div class="what">${label} — <b>${esc(m.name)}</b></div>`;
     pushAlert(el, 6000);
   }
@@ -281,8 +302,24 @@
     setTimeout(() => el.remove(), ms);
   }
 
+  // Anunțurile mari (nivel nou, înnobilare) vin pe rând, nu unul peste altul.
+  const bigQueue = [];
+  let bigBusy = false;
+  function queueBig(fn, ms) {
+    bigQueue.push([fn, ms]);
+    if (!bigBusy) runBig();
+  }
+  function runBig() {
+    const next = bigQueue.shift();
+    if (!next) { bigBusy = false; return; }
+    bigBusy = true;
+    next[0]();
+    setTimeout(runBig, next[1]);
+  }
+
   let rankTimer;
-  function rankCard(m) {
+  function rankCard(m) { queueBig(() => showRankCard(m), 4200); }
+  function showRankCard(m) {
     $('rcKicker').textContent = m.ceremony ? 'ÎNNOBILARE' : 'RANGUL TĂU';
     $('rcName').textContent = m.name;
     $('rcRank').textContent = m.rank;
@@ -292,10 +329,11 @@
     void el.offsetWidth;
     el.classList.remove('hidden');
     clearTimeout(rankTimer);
-    rankTimer = setTimeout(() => el.classList.add('hidden'), 7000);
+    rankTimer = setTimeout(() => el.classList.add('hidden'), 4000);
   }
 
-  function levelUp(m) {
+  function levelUp(m) { queueBig(() => showLevelUp(m), 6200); }
+  function showLevelUp(m) {
     const el = $('levelUp');
     $('luName').textContent = m.level;
     $('luUnlock').textContent = `Deblocat: ${m.unlock}`;
@@ -304,6 +342,145 @@
     void el.offsetWidth;
     el.style.animation = '';
     setTimeout(() => el.classList.add('hidden'), 6000);
+  }
+
+  // ── Efecte: particule + sunete sintetizate (fără fișiere) ──
+  const FX = {
+    blood: { p: ['🩸'], mode: 'fall', n: 10, sfx: 'drip' },
+    music: { p: ['🎵', '🎶'], mode: 'rise', n: 8, sfx: 'arp' },
+    garlic: { p: ['🧄'], mode: 'fall', n: 14, sfx: 'boing', fog: true, shake: true },
+    heart: { p: ['❤️', '💗'], mode: 'rise', n: 12, sfx: 'heartbeat' },
+    dragon: { p: ['🐉'], mode: 'pop', n: 1, sfx: 'horn', flash: '#e3b456' },
+    gold: { p: ['🪙', '💰'], mode: 'fall', n: 26, sfx: 'coins' },
+    stars: { p: ['✨', '🌟', '⭐'], mode: 'pop', n: 18, sfx: 'chime' },
+    bats: { p: ['🦇'], mode: 'fly', n: 14, sfx: 'bats' },
+    lightning: { p: ['⚡'], mode: 'pop', n: 4, sfx: 'thunder', flash: '#ffffff', shake: true },
+    bat_form: { p: ['🦇'], mode: 'fly', n: 30, sfx: 'thunder', flash: '#ff1e3c', shake: true },
+    final_form: { p: ['🦇', '🩸', '⚡'], mode: 'fly', n: 40, sfx: 'final', flash: '#ff1e3c', shake: true },
+  };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function playFx(type, count = 1) {
+    const f = FX[type] || FX.blood;
+    const box = $('fx');
+    const n = Math.min(f.n + Math.min(20, (count - 1) * 2), 50);
+    for (let i = 0; i < n && box.childElementCount < 120; i++) {
+      const el = document.createElement('div');
+      el.className = `pt ${f.mode}`;
+      el.textContent = f.p[i % f.p.length];
+      el.style.fontSize = `${f.mode === 'pop' && f.n === 1 ? 360 : rnd(50, 110)}px`;
+      el.style.setProperty('--x', `${rnd(40, 980)}px`);
+      el.style.setProperty('--y', `${f.n === 1 ? 700 : rnd(300, 1500)}px`);
+      el.style.setProperty('--dx', `${rnd(-160, 160)}px`);
+      el.style.setProperty('--dy', `${rnd(-300, 300)}px`);
+      el.style.setProperty('--r', `${rnd(-400, 400)}deg`);
+      el.style.setProperty('--s', rnd(0.7, 1.6).toFixed(2));
+      el.style.setProperty('--d', `${rnd(1.6, 3.2).toFixed(2)}s`);
+      el.style.animationDelay = `${rnd(0, f.mode === 'pop' && f.n === 1 ? 0 : 0.6).toFixed(2)}s`;
+      if (f.mode === 'pop' && f.n === 1) { el.style.setProperty('--x', '360px'); }
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+    if (f.fog) {
+      const fog = document.createElement('div');
+      fog.className = 'fog';
+      box.appendChild(fog);
+      setTimeout(() => fog.remove(), 2600);
+    }
+    if (f.flash) {
+      const fl = $('fxFlash');
+      fl.style.background = f.flash;
+      fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+    }
+    if (f.shake) { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+    if (!PREVIEW) sfx(f.sfx);
+  }
+
+  function sfx(kind) {
+    ensureAudio();
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    const ctx = audioCtx;
+    const t0 = ctx.currentTime;
+    const out = ctx.createGain();
+    out.gain.value = 0.35;
+    out.connect(ctx.destination);
+    const tone = (freq, start, dur, type = 'sine', vol = 0.5, endFreq) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t0 + start);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + start + dur);
+      g.gain.setValueAtTime(0.0001, t0 + start);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + start + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+      o.connect(g); g.connect(out); o.start(t0 + start); o.stop(t0 + start + dur + 0.05);
+    };
+    const noise = (start, dur, vol = 0.6, freq = 800) => {
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
+      const g = ctx.createGain(); g.gain.value = vol;
+      src.connect(f); f.connect(g); g.connect(out); src.start(t0 + start);
+    };
+    switch (kind) {
+      case 'drip': tone(900, 0, 0.15, 'sine', 0.4, 300); tone(700, 0.18, 0.15, 'sine', 0.3, 250); break;
+      case 'arp': [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.08, 0.3, 'triangle', 0.3)); break;
+      case 'boing': tone(600, 0, 0.5, 'square', 0.25, 90); noise(0, 0.3, 0.3, 2000); break;
+      case 'heartbeat': tone(60, 0, 0.18, 'sine', 0.9, 40); tone(55, 0.22, 0.18, 'sine', 0.7, 38); break;
+      case 'horn': [110, 165, 220].forEach((f) => tone(f, 0, 1.4, 'sawtooth', 0.18)); break;
+      case 'coins': for (let i = 0; i < 10; i++) tone(rnd(1800, 2800), i * 0.06, 0.12, 'square', 0.12); break;
+      case 'chime': [1318, 1760, 2637].forEach((f, i) => tone(f, i * 0.1, 0.9, 'sine', 0.25)); break;
+      case 'bats': for (let i = 0; i < 12; i++) tone(rnd(3500, 6000), i * 0.05, 0.04, 'sine', 0.15, rnd(2500, 4000)); break;
+      case 'thunder': noise(0, 2.2, 0.9, 400); tone(45, 0, 1.6, 'sine', 0.8, 30); break;
+      case 'final': noise(0, 2.8, 1, 300); [55, 82, 110, 165].forEach((f) => tone(f, 0.1, 2.6, 'sawtooth', 0.15)); break;
+      default: break;
+    }
+  }
+
+  // ── Tron, intrări, combo ──
+  function coronation(m) {
+    const k = $('king');
+    k.classList.remove('coronation'); void k.offsetWidth; k.classList.add('coronation');
+    $('top').classList.remove('hidden');
+    $('king').classList.remove('empty');
+    $('kingName').textContent = m.name;
+    $('kingCoins').textContent = fmt(m.coins);
+    $('kingCoins').style.display = '';
+    playFx('stars');
+    if (!PREVIEW) sfx('horn');
+  }
+
+  const joinQueue = [];
+  let joinTimer = null;
+  function showJoin(m) {
+    joinQueue.push(m);
+    if (joinQueue.length > 4) joinQueue.shift();
+    if (!joinTimer) nextJoin();
+  }
+  function nextJoin() {
+    const m = joinQueue.shift();
+    if (!m) { joinTimer = null; return; }
+    const el = document.createElement('div');
+    const vip = m.rank && m.rank !== 'Muritor';
+    el.className = `join${vip ? ' vip' : ''}`;
+    el.innerHTML = `🦇 <b>${esc(m.name)}</b> ${vip ? `(${esc(m.rank)}) ` : ''}a intrat în castel`;
+    const box = $('joins');
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), 3800);
+    joinTimer = setTimeout(nextJoin, 1300);
+  }
+
+  let comboTimer;
+  function showCombo(m) {
+    const c = $('combo');
+    $('comboGift').textContent = `${m.name} · ${m.gift}`;
+    $('comboGift').style.fontSize = '30px';
+    $('comboCount').textContent = `×${m.count}`;
+    c.classList.remove('hidden', 'pop'); void c.offsetWidth; c.classList.add('pop');
+    clearTimeout(comboTimer);
+    comboTimer = setTimeout(() => c.classList.add('hidden'), 2500);
+    if (m.count % 5 === 0) playFx('blood', 1);
   }
 
   function esc(s) {

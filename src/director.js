@@ -6,7 +6,7 @@ import { LinePicker, PUNISHMENTS } from './lines.js';
 import { detectIntent, extractFacts } from './intents.js';
 import { speakableName } from './names.js';
 import {
-  ENERGY, energyMood, MOOD_LABELS, rankFor, nextRank, castleFor, giftRole,
+  ENERGY, energyMood, MOOD_LABELS, rankFor, nextRank, castleFor, giftSignature, tierFx,
 } from './economy.js';
 import { sanitizeIncoming, sanitizeOutgoing } from './moderation.js';
 
@@ -23,6 +23,9 @@ const LOW_ENERGY_TALK_MS = 75_000;
 const BIG_GIFT = 99;
 const HUGE_GIFT = 1000;
 const START_ENERGY = 60;
+const SIG_REPEAT_MS = 4000; // aceeași semnătură nu se repetă vocal mai des (efectul vizual da)
+const EXPLAIN_EVERY_MS = 4 * 60_000;
+const THRONE_MIN_COINS = 5;
 
 export class Director extends EventEmitter {
   constructor({ memory, voices, config, log = console, now = () => Date.now() }) {
@@ -52,7 +55,12 @@ export class Director extends EventEmitter {
     this.battle = { active: false };
     this.punishment = null;
     this.greeted = new Set();
-    this.wakeBank = 0;
+    this.wakeBank = 0; // puncte de trezire (din gifturi, like-uri, mesaje, share-uri)
+    this.lastSigAt = new Map();
+    this.chatEnergyAt = new Map();
+    this.lastExplainAt = this.now();
+    this.throne = null; // { userId, name, coins }
+    this.form = null; // { type, until } — liliac / forma finală
     this.castleIndex = castleFor(memory.castle.totalCoins).index;
     this._id = 0;
     this._lastBroadcast = 0;
@@ -108,6 +116,14 @@ export class Director extends EventEmitter {
     const name = speakableName(user.nickname, user.uniqueId);
     const clean = sanitizeIncoming(text);
     this.emit('overlay', { kind: 'chat', name, text: clean ?? '•••' });
+
+    // Fiecare mesaj ține Contele treaz (max. unul pe om la 20 s, ca să nu conteze spamul).
+    const last = this.chatEnergyAt.get(user.userId) || 0;
+    if (this.now() - last > ENERGY.chatCooldownMs) {
+      this.chatEnergyAt.set(user.userId, this.now());
+      this.addEnergy(ENERGY.perChat);
+      this.addWake(ENERGY.wakePerChat, name);
+    }
     if (!clean) return;
 
     for (const fact of extractFacts(clean)) {
@@ -143,30 +159,39 @@ export class Director extends EventEmitter {
     if (this.battle.active) {
       this.battle.contributors[ev.user.userId] = (this.battle.contributors[ev.user.userId] || 0) + coins;
     }
+    const sig = giftSignature(ev.giftName);
     this.emit('overlay', { kind: 'alert', tier: tierFor(coins), name, gift: ev.giftName, count: ev.count, coins, image: ev.giftImage });
-
-    // Din sicriu: gifturile se adună până ajung la pragul de trezire.
-    if (this.energy <= 0) {
-      this.wakeBank += coins;
-      if (this.wakeBank >= ENERGY.wakeCoins) {
-        this.energy = clamp(35 + this.wakeBank * ENERGY.perCoin, 0, ENERGY.max);
-        this.wakeBank = 0;
-        this.sayCat('wake', { priority: P.CRITICAL, to: name });
-      } else {
-        this.emit('overlay', { kind: 'wakeProgress', progress: this.wakeBank / ENERGY.wakeCoins });
-      }
-      this.checkCastleLevel();
+    // Efectul vizual + sonor vine INSTANT, indiferent de coada de replici.
+    this.emit('overlay', { kind: 'fx', fx: sig?.fx || tierFx(coins), count: ev.count });
+    if (sig?.formSec) {
+      this.form = { type: sig.fx, until: this.now() + sig.formSec * 1000 };
       this.broadcastState(true);
+    }
+    if (sig?.fanClub) this.emit('overlay', { kind: 'social', type: 'fanclub', name });
+
+    // Din sicriu: orice interacțiune adună puncte de trezire; gifturile doar mai repede.
+    if (this.energy <= 0) {
+      this.addWake(coins * ENERGY.wakePerCoin, name);
+      this.checkThrone(ev.user, name, true);
+      this.checkCastleLevel();
       return;
     }
     this.addEnergy(coins * ENERGY.perCoin);
+    const kingChange = this.checkThrone(ev.user, name);
 
     // Ceremonie doar pentru rangurile mari; „Slugă” (primul gift) intră în mulțumirile normale.
     if (res?.rankUp && res.viewer.coins >= 100) {
       this.sayCat(`rank_${res.rankUp}`, { priority: P.BIG_GIFT, to: name });
       this.emit('overlay', { kind: 'rankCard', name, rank: res.rankUp, ceremony: true });
-    } else if (giftRole(ev.giftName) === 'garlic') {
-      this.sayCat('garlic', { priority: P.GIFT, to: name });
+    } else if (kingChange) {
+      this.sayCat(kingChange === 'first' ? 'throne_first' : 'throne_new', { priority: P.BIG_GIFT, to: `👑 ${name}` });
+    } else if (sig) {
+      // Stil NPC: aceeași replică scurtă pentru același gift; nu o repetăm vocal în rafală.
+      const lastAt = this.lastSigAt.get(sig.line) || 0;
+      if (this.now() - lastAt > SIG_REPEAT_MS || coins >= BIG_GIFT) {
+        this.lastSigAt.set(sig.line, this.now());
+        this.sayCat(sig.line, { priority: coins >= BIG_GIFT ? P.BIG_GIFT : P.GIFT, to: name });
+      }
     } else if (coins >= HUGE_GIFT) {
       this.sayCat('gift_huge', { priority: P.BIG_GIFT, to: name });
     } else if (coins >= BIG_GIFT) {
@@ -175,6 +200,39 @@ export class Director extends EventEmitter {
       this.queueSmallGift(name, ev);
     }
     this.checkCastleLevel();
+  }
+
+  /** Tronul: cel mai generos din acest live. Întoarce 'first' / 'new' dacă s-a schimbat regele, altfel false. */
+  checkThrone(user, name, silent = false) {
+    const coins = this.session.get(user.userId) || 0;
+    if (coins < THRONE_MIN_COINS) return false;
+    if (this.throne?.userId === user.userId) {
+      this.throne.coins = coins;
+      this.broadcastState(true);
+      return false;
+    }
+    if (this.throne && coins <= this.throne.coins) return false;
+    const previous = this.throne;
+    this.throne = { userId: user.userId, name, coins };
+    this.emit('overlay', { kind: 'throne', name, coins, previous: previous?.name || null });
+    this.emit('log', { at: this.now(), kind: 'memory', text: `👑 ${name} a urcat pe tron (${coins} monede)${previous ? `, în locul lui ${previous.name}` : ''}` });
+    this.broadcastState(true);
+    if (silent) return false;
+    return previous ? 'new' : 'first';
+  }
+
+  /** Puncte de trezire din sicriu (vin din orice interacțiune). */
+  addWake(points, name) {
+    if (this.energy > 0 || points <= 0) return;
+    this.wakeBank += points;
+    if (this.wakeBank >= ENERGY.wakePoints) {
+      this.energy = 40;
+      this.wakeBank = 0;
+      this.sayCat('wake', { priority: P.CRITICAL, to: name ? `trezit de ${name}` : null });
+    } else {
+      this.emit('overlay', { kind: 'wakeProgress', progress: this.wakeBank / ENERGY.wakePoints });
+    }
+    this.broadcastState(true);
   }
 
   queueSmallGift(name, ev) {
@@ -192,10 +250,11 @@ export class Director extends EventEmitter {
   }
 
   onLike({ user, count, total }) {
-    this.addEnergy((count / 100) * ENERGY.perLikeBatch);
+    this.addEnergy(count * ENERGY.perLike);
+    this.addWake(count * ENERGY.wakePerLike, user ? speakableName(user.nickname, user.uniqueId) : null);
     if (this.mood !== 'sleeping' && total && Math.floor(total / LIKE_MILESTONE) > this.lastLikeMilestone) {
       this.lastLikeMilestone = Math.floor(total / LIKE_MILESTONE);
-      this.sayCat('likes', { priority: P.SOCIAL });
+      this.sayCat(this.lastLikeMilestone % 2 ? 'likes' : 'likes_energy', { priority: P.SOCIAL });
       this.emit('overlay', { kind: 'social', type: 'likes', name: `${(this.lastLikeMilestone * LIKE_MILESTONE).toLocaleString('ro-RO')} like-uri` });
     }
     if (user) this.memory.touch(user);
@@ -205,13 +264,17 @@ export class Director extends EventEmitter {
     this.memory.touch(user);
     this.addEnergy(kind === 'follow' ? ENERGY.perFollow : ENERGY.perShare);
     const name = speakableName(user.nickname, user.uniqueId);
+    this.addWake(ENERGY.wakePerShare, name);
     if (!this.social[kind].includes(name)) this.social[kind].push(name);
     this.emit('overlay', { kind: 'social', type: kind, name });
   }
 
   onJoin({ user }) {
     const v = this.memory.touch(user);
-    if (!v || this.greeted.has(v.userId)) return;
+    if (!v) return;
+    // Oricine intră apare pe ecran (overlay-ul le dozează); cei fideli primesc și salut vocal.
+    this.emit('overlay', { kind: 'join', name: speakableName(v.nickname, v.uniqueId), rank: rankFor(v.coins), returning: v.visits > 1 });
+    if (this.greeted.has(v.userId)) return;
     // Salutăm doar oamenii care contează pentru castel: ranguri sau obișnuiți.
     if (v.coins >= 100 || v.visits >= 5) {
       this.greeted.add(v.userId);
@@ -281,6 +344,7 @@ export class Director extends EventEmitter {
       if (this.energy <= 0) this.fallAsleep();
     }
     if (this.punishment && now > this.punishment.until) this.punishment = null;
+    if (this.form && now > this.form.until) { this.form = null; this.broadcastState(true); }
 
     // Mulțumiri grupate pentru follow / share
     if (now - this.lastSocialFlush > SOCIAL_FLUSH_MS) {
@@ -312,6 +376,9 @@ export class Director extends EventEmitter {
       } else if ((this.mood === 'thirsty' || this.mood === 'dying') && now - this.lastLowEnergyTalk > LOW_ENERGY_TALK_MS) {
         this.lastLowEnergyTalk = now;
         this.sayCat(this.mood, { priority: P.IDLE });
+      } else if (now - this.lastExplainAt > EXPLAIN_EVERY_MS) {
+        this.lastExplainAt = now;
+        this.sayCat('explain', { priority: P.IDLE });
       } else if (!this.pendingChat.length && now - this.lastSpokeAt > this.config.idleAfterSec * 1000) {
         this.sayCat('idle', { priority: P.IDLE });
       }
@@ -475,6 +542,8 @@ export class Director extends EventEmitter {
         ? { opponent: this.battle.opponent, myScore: this.battle.myScore, theirScore: this.battle.theirScore, endsAt: this.battle.endsAt }
         : null,
       punishment: this.punishment?.text || null,
+      throne: this.throne ? { name: this.throne.name, coins: this.throne.coins } : null,
+      form: this.form ? { type: this.form.type, until: this.form.until } : null,
       top,
       viewerCount: this.viewerCount,
       muted: this.muted,

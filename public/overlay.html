@@ -26,6 +26,7 @@
     <div class="bar energy">
       <div class="bar-label"><span class="ico">🩸</span><b>Sânge digital</b><span id="energyPct">60%</span><span id="moodLabel" class="pill">Normal</span></div>
       <div class="track"><div id="energyFill" class="fill"></div></div>
+      <div class="hint">❤️ Like-urile și 💬 mesajele voastre îl țin treaz</div>
     </div>
   </header>
 
@@ -51,6 +52,10 @@
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
 
+      <g class="wings">
+        <path class="wing wing-l" d="M210 470 C120 380 30 380 -60 300 C-20 380 -40 430 -10 470 C20 440 50 450 70 490 C90 460 120 470 140 510 C160 480 190 490 210 520 Z" fill="#1a0f24" stroke="#e0193a" stroke-width="4"/>
+        <path class="wing wing-r" d="M390 470 C480 380 570 380 660 300 C620 380 640 430 610 470 C580 440 550 450 530 490 C510 460 480 470 460 510 C440 480 410 490 390 520 Z" fill="#1a0f24" stroke="#e0193a" stroke-width="4"/>
+      </g>
       <g class="body">
         <!-- pelerina -->
         <g class="cape">
@@ -113,7 +118,22 @@
   <div id="rankCard" class="rank-card hidden"><div class="rc-k" id="rcKicker">RANGUL TĂU</div><div class="rc-name" id="rcName"></div><div class="rc-rank" id="rcRank"></div><div class="rc-next" id="rcNext"></div></div>
 
   <!-- Nobilii nopții -->
-  <aside id="top" class="top hidden"><h3>Nobilii nopții</h3><ol id="topList"></ol></aside>
+  <aside id="top" class="top hidden">
+    <h3>👑 Tronul Contelui</h3>
+    <div id="king" class="king"><span class="crown">👑</span><span id="kingName"></span><span id="kingCoins"></span></div>
+    <ol id="topList"></ol>
+  </aside>
+
+  <!-- Intrări în castel -->
+  <div id="joins" class="joins"></div>
+
+  <!-- Combo -->
+  <div id="combo" class="combo hidden"><span id="comboGift"></span><b id="comboCount">×1</b></div>
+
+  <!-- Efecte -->
+  <div id="fx" class="fx"></div>
+  <div id="fxFlash" class="fx-flash"></div>
+  <div id="formBanner" class="form-banner hidden"></div>
 
   <!-- Alerte de gift -->
   <div id="alerts" class="alerts"></div>

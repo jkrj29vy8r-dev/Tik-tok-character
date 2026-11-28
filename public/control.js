@@ -8,8 +8,9 @@
     { userId: 'u8', uniqueId: 'tanti_veta', nickname: 'Tanti Veta' },
   ];
   const GIFTS = [
-    ['Rose', 1, '🌹'], ['GG', 1, '🧄'], ['Finger Heart', 5, '🫰'], ['Doughnut', 30, '🍩'],
-    ['Hand Hearts', 100, '🫶'], ['Money Gun', 500, '💸'], ['Galaxy', 1000, '🌌'], ['Lion', 29999, '🦁'],
+    ['Rose', 1, '🌹'], ['TikTok', 1, '🎵'], ['GG', 1, '🧄'], ['Heart Me', 1, '💗'], ['Finger Heart', 5, '🫰'],
+    ['Perfume', 20, '🧴'], ['Doughnut', 30, '🍩'], ['Hand Hearts', 100, '🫶'], ['Corgi', 299, '🐶'],
+    ['Money Gun', 500, '💸'], ['Galaxy', 1000, '🌌'], ['Lion', 29999, '🦁'], ['Universe', 34999, '🪐'],
   ];
 
   $('user').innerHTML = USERS.map((u, i) => `<option value="${i}">${u.nickname}</option>`).join('');

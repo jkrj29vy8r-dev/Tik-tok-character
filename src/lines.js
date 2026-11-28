@@ -57,6 +57,37 @@ const BANK = {
     ['Igor, adu masca de gaze! Chatul mă atacă cu arme chimice!'],
   ],
 
+  // ── Reacții-semnătură pe gift (scurte, mereu aceleași: stil NPC) ──
+  sig_rose: [['O picătură! Delicios.', 'happy', 'bow'], ['Trandafir… miroase a sânge proaspăt.', 'smug', 'none']],
+  sig_tiktok: [['Muzică pentru urechile mele.', 'happy', 'none']],
+  sig_garlic: [['USTUROI?!', 'offended', 'rage'], ['Nu! Iar usturoi!', 'offended', 'rage']],
+  sig_finger_heart: [['Inima mea… a bătut. Prima dată în cinci sute de ani.', 'happy', 'none']],
+  sig_heart_me: [['Ai depus jurământul! Bun venit în Ordinul Dragonului!', 'ecstatic', 'bow']],
+  sig_doughnut: [['Gogoașă? Prefer sânge. Dar o mănânc.', 'smug', 'none']],
+  sig_perfume: [['Miros de nobil. Igor, ia notițe.', 'smug', 'none']],
+  sig_hand_hearts: [['Îmbrățișare de vampir! Nu te speria, nu mușc.', 'happy', 'bow']],
+  sig_corgi: [['Un lup mic! Igor, adu-i un os.', 'laughing', 'laugh']],
+  sig_money_gun: [['Ploaie de aur în castel! Igor, adună tot!', 'ecstatic', 'cape']],
+  sig_galaxy: [['Văd stele… și nici măcar nu sunt în sicriu!', 'ecstatic', 'cape']],
+  sig_lion: [['TRANSFORMAREA! Contele devine liliac!', 'angry', 'rage']],
+  sig_universe: [['FORMA FINALĂ! Cerul se face roșu!', 'angry', 'rage']],
+
+  // ── Tronul (cel mai generos suflet al serii) ──
+  throne_first: [['Avem un rege! Primul suflet urcă pe tronul castelului!', 'ecstatic', 'bow']],
+  throne_new: [
+    ['Un nou rege pe tron! Plecați-vă în fața lui!', 'ecstatic', 'bow'],
+    ['Tronul are un nou stăpân! Coroana și-a schimbat capul!', 'ecstatic', 'cape'],
+    ['Lovitură de palat! Regele a fost detronat!', 'angry', 'rage'],
+  ],
+
+  // ── Explicație pentru cei care intră pe parcurs ──
+  explain: [
+    ['Bine ați venit în castel! Eu sunt Contele Vlad. Like-urile și mesajele voastre îmi țin bara de sânge plină. Dacă ajunge la zero, adorm în sicriu.', 'smug', 'cape'],
+    ['Cine e nou în castel? Scrieți-mi de unde sunteți. Și scrieți rang, cu semnul exclamării, ca să vă aflați titlul.', 'happy', 'none'],
+    ['Cel mai generos suflet al serii stă pe tron, sus pe ecran. Coroana se poate schimba oricând.', 'smug', 'none'],
+  ],
+  likes_energy: [['Like-urile voastre îmi umplu bara! Simt cum îmi revine puterea!', 'ecstatic', 'cape']],
+
   // ── Ranguri ──
   rank_Boier: [['Prin puterea Contelui, te ridic la rangul de Boier! Ai acum dreptul la un loc la masă.']],
   'rank_Cavaler al Dragonului': [['Îngenunchează, muritorule! De azi ești Cavaler al Dragonului! Ordinul te salută!']],

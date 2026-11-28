@@ -66,11 +66,21 @@
 | Battle | `director.js` → `onBattle*` | Declarație de război, schimbarea liderului, ultimele 30 s, victorie cu MVP-ul numit sau pedeapsă la înfrângere. |
 | Pedepse | `lines.js` → `PUNISHMENTS` | Manea în stil de operă, „Măria Ta”, cocoșul răsăritului etc. Fiecare e un mic număr jucat cu vocea lui. Bannerul stă pe ecran 5 minute. |
 | Răspunsuri la chat | `src/intents.js` | Recunoaște ~25 de intenții (salut, vârstă, „ești AI?”, povești, bancuri, usturoi, examene, zi de naștere, tristețe…) și răspunde la cel mai interesant mesaj. |
-| Bun venit pentru fideli | `director.js` → `onJoin` | Îi salută pe nume pe Boieri și pe cei care au venit de cel puțin 5 ori. |
+| Bun venit pentru fideli | `director.js` → `onJoin` | Îi salută vocal pe Boieri și pe cei care au venit de cel puțin 5 ori. Oricine intră apare pe ecran („🦇 Maria a intrat în castel”). |
+| Reacții-semnătură (stil NPC) | `economy.js` → `GIFT_SIGNATURES` | Fiecare gift are **mereu aceeași** replică scurtă și același efect vizual și sonor: trandafir = „O picătură!”, GG = „USTUROI?!”, Heart Me = jurământul Ordinului (Fan Club), Leu = **Contele-Liliac** (25 s), Univers = **Forma finală** (40 s). |
+| 👑 Tronul | `director.js` → `checkThrone` | Cel mai generos din live stă pe tron, cu coroană. Fiecare detronare are ceremonie: „Lovitură de palat!”. |
+| Combo | overlay | Când cineva trimite gifturi în serie apare un contor mare: „Maria · Rose ×7”. |
+| Energie din comunitate | `economy.js` → `ENERGY` | Like-urile și mesajele țin bara plină și îl pot trezi din sicriu **și fără gifturi**. Explicația revine automat la 4 minute, pentru cei care intră pe parcurs. |
 | Comenzi în chat | `!rang`, `!castel` | Fiecare spectator își vede rangul și cât mai e până la nivelul următor. |
 | Nobilii nopții | overlay | Top 3 donatori ai live-ului curent. |
 
 ### Reguli etice (sunt și în replici)
+- **Regulile TikTok de monetizare** consideră neeligibile live-urile cu „fac X dacă îmi trimiți gift”, cererile repetate de gifturi și presiunea emoțională. De aceea:
+  - Vlad **reacționează** la gifturi, dar nu le cere și nu afișează un „meniu cu prețuri”;
+  - bara de energie se umple și din like-uri și mesaje.
+  
+  Verifică periodic ghidurile oficiale.
+
 - Vlad **nu cere gifturi unei persoane anume**, nu promite nimic în schimbul banilor și nu sugerează că cineva *trebuie* să doneze.
 - Dacă cineva pare minor sau spune că nu are bani, primește căldură: „prezența ta ajunge”.
 - „Sângele” e mereu metaforă. Nu există violență, gore, politică, ură sau conținut sexual.

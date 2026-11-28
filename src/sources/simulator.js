@@ -17,13 +17,16 @@ export const SIM_GIFTS = [
   { name: 'GG', diamonds: 1, streak: true, w: 12 },
   { name: 'TikTok', diamonds: 1, streak: true, w: 15 },
   { name: 'Ice Cream Cone', diamonds: 1, streak: true, w: 8 },
+  { name: 'Heart Me', diamonds: 1, streak: true, w: 6 },
   { name: 'Finger Heart', diamonds: 5, streak: true, w: 10 },
+  { name: 'Perfume', diamonds: 20, streak: true, w: 4 },
   { name: 'Doughnut', diamonds: 30, streak: true, w: 6 },
   { name: 'Hand Hearts', diamonds: 100, streak: false, w: 3 },
   { name: 'Corgi', diamonds: 299, streak: false, w: 1.5 },
   { name: 'Money Gun', diamonds: 500, streak: false, w: 1 },
   { name: 'Galaxy', diamonds: 1000, streak: false, w: 0.4 },
   { name: 'Lion', diamonds: 29999, streak: false, w: 0.03 },
+  { name: 'Universe', diamonds: 34999, streak: false, w: 0.01 },
 ];
 
 const CHAT = [

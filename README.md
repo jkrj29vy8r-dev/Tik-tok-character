@@ -7,7 +7,17 @@ Un vampir transilvănean de 595 de ani, „uploadat” într-un server, care fac
 - are o bară de energie: adoarme în sicriu când ajunge la zero și se trezește din gifturi;
 - are un castel care crește odată cu comunitatea.
 
-**Totul e logică din cod: nu folosește AI plătit.** Vocea lui Vlad e pre-generată o singură dată pe **Higgsfield** (172 de replici, ~55 de credite), deci pe live nu costă nimic.
+**Totul e logică din cod: nu folosește AI plătit.** Vocea lui Vlad e pre-generată o singură dată pe **Higgsfield** (195 de replici, ~67 de credite), deci pe live nu costă nimic.
+
+**Ce îl face să aducă bani:**
+- **reacții-semnătură** instant pentru fiecare gift, cu efecte și sunete;
+- **Contele-Liliac** (Leu) și **Forma finală** (Univers);
+- **👑 Tronul** pentru cel mai generos;
+- **combo** când cineva trimite gifturi în serie;
+- **intrările** oamenilor pe ecran;
+- **energie** ținută de like-uri și mesaje.
+
+Toate respectă regulile TikTok: Vlad reacționează la gifturi, dar nu le cere.
 
 **Conceptul complet (personalitate, strategie, formate de live, riscuri): [CHARACTER.md](CHARACTER.md)**
 
@@ -92,6 +102,7 @@ TikTok LIVE ──► sources/tiktok.js ──► director.js ──► lines.js
 |---|---|
 | replicile, pedepsele, monologurile | `src/lines.js` (apoi `npm run voices:check`) |
 | ce recunoaște din chat și ce ține minte | `src/intents.js` |
+| reacția-semnătură și efectul fiecărui gift | `src/economy.js` → `GIFT_SIGNATURES` |
 | rangurile, nivelurile castelului, viteza energiei, giftul-usturoi | `src/economy.js` |
 | cuvintele interzise | `src/moderation.js` |
 | ritmul (cât de des răspunde la chat, după cât timp începe un monolog) | `.env`: `CHAT_INTERVAL_SEC`, `IDLE_AFTER_SEC` |

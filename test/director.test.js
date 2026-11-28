@@ -9,7 +9,7 @@ import { LINES, LINE_BY_ID, PUNISHMENTS, lineId } from '../src/lines.js';
 import { detectIntent, extractFacts } from '../src/intents.js';
 import { speakableName } from '../src/names.js';
 import { sanitizeIncoming, sanitizeOutgoing } from '../src/moderation.js';
-import { rankFor, castleFor, RANKS, CASTLE_LEVELS } from '../src/economy.js';
+import { rankFor, castleFor, RANKS, CASTLE_LEVELS, GIFT_SIGNATURES } from '../src/economy.js';
 
 const quiet = { info() {}, warn() {}, error() {} };
 const cfg = { chatIntervalSec: 0, idleAfterSec: 9999 };
@@ -36,12 +36,13 @@ const cats = (said) => said.map((s) => s.category);
 test('fiecare categorie folosită de cod are replici', () => {
   const needed = [
     'greet', 'gift_small', 'gift_group', 'gift_combo', 'gift_big', 'gift_huge', 'garlic', 'follow', 'share', 'likes',
-    'welcome_back', 'sleep', 'wake', 'thirsty', 'dying', 'battle_start', 'battle_lead', 'battle_behind', 'battle_hype',
+    'welcome_back', 'sleep', 'wake', 'thirsty', 'dying', 'throne_first', 'throne_new', 'explain', 'likes_energy', 'battle_start', 'battle_lead', 'battle_behind', 'battle_hype',
     'battle_final', 'battle_win', 'battle_draw', 'battle_lose', 'rank_info', 'castle_info', 'idle',
     'chat_question', 'chat_generic',
     ...RANKS.filter((r) => r.min >= 100).map((r) => `rank_${r.name}`),
     ...CASTLE_LEVELS.slice(1).map((_, i) => `level_${i + 1}`),
     ...PUNISHMENTS.map((p) => p.category),
+    ...Object.values(GIFT_SIGNATURES).map((g) => g.line),
   ];
   for (const c of needed) assert.ok(LINES[c]?.length, `lipsește categoria ${c}`);
 });
@@ -89,8 +90,9 @@ test('ranguri și niveluri de castel', () => {
 
 test('gifturile mici de la mai mulți se grupează, cu numele pe ecran', async () => {
   const { d, memory, said } = setup();
-  d.handle({ type: 'gift', user: andrei, giftName: 'Rose', count: 1, coins: 1 });
-  d.handle({ type: 'gift', user: { userId: 'u2', nickname: 'Maria' }, giftName: 'Rose', count: 1, coins: 1 });
+  // gifturi fără semnătură → mulțumire grupată
+  d.handle({ type: 'gift', user: andrei, giftName: 'Sticker', count: 1, coins: 1 });
+  d.handle({ type: 'gift', user: { userId: 'u2', nickname: 'Maria' }, giftName: 'Sticker', count: 1, coins: 1 });
   await flush(2900);
   const g = said.filter((s) => s.category === 'gift_group');
   assert.equal(g.length, 1);
@@ -106,7 +108,7 @@ test('gift mare, gift legendar și usturoi au replici diferite', async () => {
   d.handle({ type: 'gift', user: { userId: 'u2', nickname: 'Maria' }, giftName: 'GG', count: 1, coins: 1 });
   await flush(1200);
   assert.ok(cats(said).includes('rank_Boier'), cats(said).join());
-  assert.ok(cats(said).includes('garlic'));
+  assert.ok(cats(said).includes('sig_garlic'));
   d.stop();
 });
 
@@ -118,17 +120,67 @@ test('streak-ul în desfășurare nu se numără de două ori', () => {
   d.stop();
 });
 
-test('adoarme la 0 energie și se trezește doar cu gifturi suficiente', async () => {
+test('comunitatea îl trezește din sicriu și fără gifturi (like-uri + mesaje)', async () => {
   const { d, said } = setup();
   d.energy = 0;
   d.handle({ type: 'like', user: andrei, count: 1000, total: 1000 });
-  assert.equal(d.energy, 0, 'like-urile nu-l trezesc');
-  d.handle({ type: 'gift', user: andrei, giftName: 'Rose', count: 10, coins: 10 });
-  assert.equal(d.energy, 0);
-  d.handle({ type: 'gift', user: andrei, giftName: 'Doughnut', count: 1, coins: 30 });
+  assert.equal(d.energy, 0, '1.000 de like-uri nu ajung singure');
+  for (let i = 0; i < 5; i++) d.handle({ type: 'chat', user: { userId: `c${i}`, nickname: `Om${i}` }, text: 'trezește-te conte' });
   await flush();
-  assert.ok(d.energy >= 35);
-  assert.deepEqual(cats(said), ['wake']);
+  assert.ok(d.energy >= 40);
+  assert.ok(cats(said).includes('wake'));
+  d.stop();
+});
+
+test('un gift de 30 de monede îl trezește singur', async () => {
+  const { d } = setup();
+  d.energy = 0;
+  d.handle({ type: 'gift', user: andrei, giftName: 'Doughnut', count: 1, coins: 30 });
+  assert.ok(d.energy >= 40);
+  d.stop();
+});
+
+test('reacții-semnătură: același gift → aceeași replică + efect; fără repetiție vocală în rafală', async () => {
+  const { d, said } = setup();
+  const fx = [];
+  d.on('overlay', (m) => m.kind === 'fx' && fx.push(m.fx));
+  d.handle({ type: 'gift', user: andrei, giftName: 'Rose', count: 1, coins: 1 });
+  d.handle({ type: 'gift', user: { userId: 'u2', nickname: 'Maria' }, giftName: 'Rose', count: 1, coins: 1 });
+  await flush();
+  assert.deepEqual(fx, ['blood', 'blood']);
+  assert.equal(said.filter((s) => s.category === 'sig_rose').length, 1);
+  d.stop();
+});
+
+test('leul îl transformă în liliac pentru câteva secunde', () => {
+  const { d } = setup();
+  d.handle({ type: 'gift', user: andrei, giftName: 'Lion', count: 1, coins: 29999 });
+  assert.equal(d.form?.type, 'bat_form');
+  assert.ok(d.form.until > Date.now());
+  d.stop();
+});
+
+test('tronul: noul rege e anunțat, iar regele vechi e detronat doar de cineva care dă mai mult', async () => {
+  const { d, said } = setup();
+  const thrones = [];
+  d.on('overlay', (m) => m.kind === 'throne' && thrones.push(m.name));
+  d.handle({ type: 'gift', user: andrei, giftName: 'Doughnut', count: 1, coins: 30 });
+  d.handle({ type: 'gift', user: { userId: 'u2', nickname: 'Maria' }, giftName: 'Doughnut', count: 1, coins: 30 });
+  d.handle({ type: 'gift', user: { userId: 'u2', nickname: 'Maria' }, giftName: 'Finger Heart', count: 1, coins: 5 });
+  await flush(900);
+  assert.deepEqual(thrones, ['Andrei', 'Maria']);
+  assert.equal(d.throne.name, 'Maria');
+  assert.ok(cats(said).includes('throne_first'), 'primul rege');
+  assert.ok(cats(said).includes('throne_new'), 'detronare');
+  d.stop();
+});
+
+test('oricine intră apare pe ecran', () => {
+  const { d } = setup();
+  const joins = [];
+  d.on('overlay', (m) => m.kind === 'join' && joins.push(m.name));
+  d.handle({ type: 'join', user: { userId: 'j1', nickname: 'Bianca din Cluj' } });
+  assert.deepEqual(joins, ['Bianca din Cluj']);
   d.stop();
 });
 
