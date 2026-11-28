@@ -704,6 +704,7 @@ export class Director extends EventEmitter {
       muted: this.muted,
       voices: vs ? { local: vs.local, total: vs.total } : null,
       ai: this.brain ? this.brain.status() : null,
+      tiktok: this.tiktok || null,
       queue: this.queue.length,
     });
   }

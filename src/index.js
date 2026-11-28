@@ -60,7 +60,11 @@ if (simMode) {
 } else {
   // Biblioteca TikTok se încarcă doar pe live (simulatorul merge și fără ea).
   const { startTikTok } = await import('./sources/tiktok.js');
-  tiktok = startTikTok({ username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, onEvent: (e) => director.handle(e), log });
+  director.tiktok = { connected: false, username: config.tiktokUsername };
+  tiktok = startTikTok({
+    username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, onEvent: (e) => director.handle(e), log,
+    onStatus: (st) => { director.tiktok = st; director.broadcastState(true); },
+  });
 }
 
 const shutdown = () => {

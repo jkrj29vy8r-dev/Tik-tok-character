@@ -7,7 +7,7 @@ const BATTLE_OPEN = 4;
 const BATTLE_FINISH = 5;
 const RESULT = { 0: 'win', 1: 'lose', 2: 'draw' };
 
-export function startTikTok({ username, eulerApiKey, onEvent, log = console }) {
+export function startTikTok({ username, eulerApiKey, onEvent, onStatus = () => {}, log = console }) {
   const connection = new TikTokLiveConnection(username, {
     signApiKey: eulerApiKey,
     enableExtendedGiftInfo: true,
@@ -112,6 +112,7 @@ export function startTikTok({ username, eulerApiKey, onEvent, log = console }) {
   // ── Conectare + reconectare ──
   connection.on(ControlEvent.DISCONNECTED, () => {
     if (stopped) return;
+    onStatus({ connected: false, username, error: 'deconectat' });
     log.warn('[tiktok] deconectat — reîncerc...');
     scheduleReconnect();
   });
@@ -123,9 +124,22 @@ export function startTikTok({ username, eulerApiKey, onEvent, log = console }) {
       const owner = state.roomInfo?.owner || state.roomInfo?.data?.owner;
       myUserId = owner ? String(owner.id_str || owner.id || '') : null;
       retry = 0;
+      onStatus({ connected: true, username });
       log.info(`[tiktok] conectat la @${username} (room ${state.roomId})`);
     } catch (err) {
-      log.warn(`[tiktok] nu m-am putut conecta: ${err.message}. Ești live pe @${username}?`);
+      onStatus({ connected: false, username, error: err.message });
+      log.warn(`[tiktok] nu m-am putut conecta la @${username}: ${err.message}`);
+      // Motivul pentru fiecare metodă încercată (pagina TikTok, API TikTok, Euler Stream)
+      const subs = err?.config?.requestErrs || err?.requestErrs || [];
+      for (const e of subs) log.warn(`[tiktok]   • ${String(e?.message || e).slice(0, 220)}`);
+      const all = [err.message, ...subs.map((e) => String(e?.message || e))].join(' ');
+      if (!eulerApiKey && /permission|euler/i.test(all)) {
+        log.warn('[tiktok] ➜ SOLUȚIA: fă-ți o cheie GRATUITĂ pe https://www.eulerstream.com și pune-o cu 5-Pune-cheia-Euler.bat');
+      } else if (/offline|not live|UserOffline/i.test(all)) {
+        log.warn(`[tiktok] ➜ @${username} nu pare să fie live acum. Intră live, iar Vlad se conectează singur.`);
+      } else if (/not found|doesn.t exist|404/i.test(all)) {
+        log.warn(`[tiktok] ➜ Verifică numele contului în .env (TIKTOK_USERNAME=${username}).`);
+      }
       scheduleReconnect();
     }
   }
