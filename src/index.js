@@ -58,13 +58,29 @@ if (simMode) {
   log.info(config.tiktokUsername ? '[mod] SIMULATOR (--sim)' : '[mod] SIMULATOR — nu e setat TIKTOK_USERNAME în .env');
   setSim(true);
 } else {
-  // Biblioteca TikTok se încarcă doar pe live (simulatorul merge și fără ea).
+  // Două surse de evenimente: TikFinity (dacă rulează pe calculator — cea mai stabilă) și
+  // conexiunea directă (neoficială; TikTok o blochează uneori). Cât timp TikFinity e conectat,
+  // evenimentele din conexiunea directă se ignoră, ca să nu vină fiecare gift de două ori.
   const { startTikTok } = await import('./sources/tiktok.js');
-  director.tiktok = { connected: false, username: config.tiktokUsername };
-  tiktok = startTikTok({
-    username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, onEvent: (e) => director.handle(e), log,
-    onStatus: (st) => { director.tiktok = st; director.broadcastState(true); },
+  const { startTikFinity } = await import('./sources/tikfinity.js');
+  const st = { direct: false, tikfinity: false, error: null };
+  const update = () => {
+    const via = st.tikfinity ? 'TikFinity' : st.direct ? 'direct' : null;
+    director.tiktok = { connected: Boolean(via), via, username: config.tiktokUsername, error: st.error };
+    director.broadcastState(true);
+  };
+  update();
+  const tf = startTikFinity({
+    username: config.tiktokUsername, log,
+    onEvent: (e) => director.handle(e),
+    onStatus: (s) => { st.tikfinity = s.connected; update(); },
   });
+  const direct = startTikTok({
+    username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, log,
+    onEvent: (e) => { if (!tf.connected) director.handle(e); },
+    onStatus: (s) => { st.direct = s.connected; st.error = s.error || null; update(); },
+  });
+  tiktok = { stop() { tf.stop(); direct.stop(); } };
 }
 
 const shutdown = () => {

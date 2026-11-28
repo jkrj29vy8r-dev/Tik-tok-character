@@ -136,6 +136,7 @@ Memoria spectatorilor și progresul castelului se salvează în `data/viewers.js
 - **Pe live: 0.** Nu există niciun API plătit care să ruleze în timpul live-ului.
 - **Vocea:** generată o singură dată pe Higgsfield (~55 de credite pentru tot setul). O replică nouă costă ~0,5 credite.
 - **Opțional:** o cheie Euler Stream (`EULER_API_KEY`) pentru o conexiune mai stabilă la TikTok.
+- **Recomandat:** [TikFinity](https://tikfinity.zerody.one) pornit pe același calculator. Vlad citește evenimentele de pe WebSocket-ul lui local (`ws://localhost:21213/`) și ignoră conexiunea directă cât timp TikFinity e conectat (`src/sources/tikfinity.js`).
 
 ---
 

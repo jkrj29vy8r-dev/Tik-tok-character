@@ -61,7 +61,10 @@
     $('sQueue').textContent = s.queue;
     if (s.voices) setChip($('cVoice'), s.voices.local === s.voices.total, `Voci: ${s.voices.local}/${s.voices.total}`);
     if (!s.tiktok) setChip($('cTik'), true, 'TikTok: test (simulator)');
-    else setChip($('cTik'), s.tiktok.connected, s.tiktok.connected ? `TikTok: conectat la @${s.tiktok.username}` : `TikTok: NECONECTAT (@${s.tiktok.username})`);
+    else setChip($('cTik'), s.tiktok.connected, s.tiktok.connected
+      ? `TikTok: conectat la @${s.tiktok.username}${s.tiktok.via === 'TikFinity' ? ' (prin TikFinity)' : ''}`
+      : `TikTok: NECONECTAT (@${s.tiktok.username}) — Vlad nu vede gifturile`);
+    $('tikHelp').hidden = !s.tiktok || s.tiktok.connected;
     if (!s.ai) setChip($('cAi'), false, 'AI: oprit (fără cheie)');
     else {
       const usd = (n) => n.toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 3 });

@@ -13,6 +13,14 @@ VLAD.EXE - cum il pornesti
    - in OBS: Sursa noua -> Browser -> http://localhost:3000/overlay , 1080 x 1920,
      bifeaza "Control audio via OBS"
 
+DACA VLAD NU REACTIONEAZA LA GIFTURI / CHAT ("TikTok: NECONECTAT" in panou):
+   TikTok blocheaza des conexiunea directa. Cea mai sigura solutie, gratuita:
+   a) instaleaza TikFinity: https://tikfinity.zerody.one (aplicatia pentru Windows)
+   b) deschide-l, conecteaza-l la contul tau TikTok si lasa-l pornit cat esti live
+   c) porneste 2-Porneste-LIVE.bat -> in panou scrie "conectat (prin TikFinity)"
+   Alternativ: cheie gratuita Euler Stream cu 5-Pune-cheia-Euler.bat.
+   Verificare rapida: butoanele de gift din panou (Test) trebuie sa-l faca pe Vlad sa vorbeasca.
+
 Daca browserul zice "localhost refused to connect": asteapta cateva secunde si da Refresh (F5).
 Daca tot nu merge, fa o poza la fereastra neagra si trimite-o.
 

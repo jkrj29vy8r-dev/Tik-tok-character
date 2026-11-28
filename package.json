@@ -1,6 +1,6 @@
 {
   "name": "vlad-exe",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Vlad.exe - personaj AI pentru live-uri TikTok (reacții la gifturi, battle-uri, chat)",
   "type": "module",
   "main": "src/index.js",
