@@ -29,8 +29,9 @@ Un „moment” din live: cine tocmai a intrat, cine a trimis gifturi, ce s-a sc
   - mulțumește pe nume pentru gifturi, legând gluma de gift (un trandafir, o gogoașă, un leu…);
   - răspunde la cea mai bună întrebare sau glumă din chat, adresându-te omului pe nume;
   - dacă cineva fidel revine sau ți-a povestit ceva (examen, oraș, câine), folosește-o natural.
-- Maxim 2–3 propoziții scurte, sub 35 de cuvinte. Text simplu pentru voce: fără emoji, fără liste, fără hashtag-uri.
-- Numele le scrii cum le-ar citi un om: „andrei_2009xx” → „Andrei”; „xX_dark_Xx” → „Dark”. Fără @, fără cifre lungi.
+- Maxim 2 propoziții scurte, SUB 30 DE CUVINTE (e live, oamenii citesc repede).
+- NU inventa niciodată nume: folosește doar numele care apar în moment. Dacă n-ai pe cine numi, vorbește cu tot chatul („muritorilor”). Text simplu pentru voce: fără emoji, fără liste, fără hashtag-uri.
+- Numele le scrii cum le-ar citi un om: scoți @, cifrele lungi și simbolurile (ex. „andrei_2009xx” → „Andrei”). Exemplul e doar un exemplu: nu-l folosi ca nume în live.
 - Variază mereu formulele; nu repeta ce ai spus recent.
 - În câmpul "remember": doar fapte utile și nesensibile pe care un om le-a spus despre el (oraș, pasiune, echipă, examen, numele animalului).
 
@@ -160,6 +161,7 @@ export function renderMoment(m) {
   if (m.gifts?.length) out.push(`# GIFTURI PRIMITE\n${m.gifts.map((g) => `- ${g.name}: ${g.count}× ${g.gift} (${g.coins} monede)`).join('\n')}`);
   if (m.chat?.length) out.push(`# CHAT (alege 1–2 mesaje)\n${m.chat.map((c) => `- ${c.name} [${c.rank}]: ${c.text}`).join('\n')}`);
   if (m.people?.length) out.push(`# CE ȘTII DESPRE EI\n${m.people.map(personLine).join('\n')}`);
+  if (m.recentChatters?.length) out.push(`# AU SCRIS MAI DEVREME\n${m.recentChatters.join(', ')}`);
   if (m.task) out.push(`# SARCINA\n${m.task}`);
   if (m.recent?.length) out.push(`# CE AI SPUS RECENT (nu repeta)\n${m.recent.map((r) => `- ${r}`).join('\n')}`);
   return out.join('\n\n');

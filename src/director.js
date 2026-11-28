@@ -85,6 +85,7 @@ export class Director extends EventEmitter {
     this.lastBanterAt = this.now();
     this.giftedThisLive = new Set();
     this.recentSaid = [];
+    this.recentChatters = [];
     this.castleIndex = castleFor(memory.castle.totalCoins).index;
     this._id = 0;
     this._lastBroadcast = 0;
@@ -163,6 +164,8 @@ export class Director extends EventEmitter {
     if (cmd === '!castel') return this.sayCat('castle_info', { priority: P.SOCIAL });
 
     const intent = detectIntent(clean);
+    if (!this.recentChatters.includes(name)) this.recentChatters.push(name);
+    if (this.recentChatters.length > 8) this.recentChatters.shift();
     this.pendingChat.push({
       user, name, text: clean, at: this.now(), category: intent.category,
       weight: intent.score + viewerWeight(v),
@@ -466,7 +469,7 @@ export class Director extends EventEmitter {
         this.idleTurn += 1;
         if (this.aiReady() && now - this.lastBanterAt > AI_BANTER_EVERY_MS) {
           this.lastBanterAt = now;
-          this.aiTurn('E liniște în chat. Fă o glumă scurtă sau o provocare amuzantă pentru chat, legată de ce se întâmplă acum în castel (cine e pe tron, câți suntem, energia). Poți tachina cu drag pe cineva care a scris mai devreme.');
+          this.aiTurn('E liniște în chat. Fă o glumă scurtă sau o provocare amuzantă pentru chat, legată de ce se întâmplă acum în castel (cine e pe tron, câți suntem, energia). Poți tachina cu drag pe cineva din lista „au scris mai devreme”, dacă există; altfel vorbește cu tot chatul.');
         } else {
           this.sayCat(this.idleTurn % 2 ? 'chat_prompt' : 'idle', { priority: P.IDLE });
         }
@@ -513,15 +516,17 @@ export class Director extends EventEmitter {
       people,
       task,
       recent: this.recentSaid.slice(-6),
+      recentChatters: task ? this.recentChatters.slice(-5) : [],
     });
     const names = [...new Set([...gifts.map((g) => g.name), ...joins.map((j) => speakableName(j.nickname, j.uniqueId)), ...chat.slice(0, 1).map((c) => c.name)])];
     try {
       const out = await this.brain.think(moment);
       if (out?.say && sanitizeOutgoing(out.say)) {
         for (const r of out.remember || []) this.memory.remember(r.userId, r.fact);
-        const audio = this.liveVoice ? await this.liveVoice.synth(sanitizeOutgoing(out.say)) : null;
+        const line = shortenLine(sanitizeOutgoing(out.say));
+        const audio = this.liveVoice ? await this.liveVoice.synth(line) : null;
         this.enqueue({
-          lineId: null, text: sanitizeOutgoing(out.say), emotion: out.emotion, action: out.action, audio,
+          lineId: null, text: line, emotion: out.emotion, action: out.action, audio,
           priority: gifts.length || joins.length ? P.SOCIAL : P.CHAT, to: names.slice(0, 3).join(', ') || null,
           quote: chat[0]?.text || null, ai: true,
         });
@@ -727,6 +732,19 @@ function joinNames(names) {
   const extra = names.length - n.length;
   if (extra > 0) return `${n.join(', ')} +${extra}`;
   return n.join(', ');
+}
+
+// Replicile AI prea lungi se taie la propoziția care trece de ~32 de cuvinte.
+export function shortenLine(text, maxWords = 32) {
+  const words = text.split(/\s+/);
+  if (words.length <= maxWords) return text;
+  const sentences = text.match(/[^.!?…]+[.!?…]+/g) || [text];
+  let out = '';
+  for (const s of sentences) {
+    if ((out + s).split(/\s+/).filter(Boolean).length > maxWords && out) break;
+    out += s;
+  }
+  return out.trim() || words.slice(0, maxWords).join(' ') + '…';
 }
 
 function viewerWeight(v) {
