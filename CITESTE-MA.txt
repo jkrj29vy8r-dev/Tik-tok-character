@@ -1,0 +1,18 @@
+VLAD.EXE - cum il pornesti
+==========================
+
+1) Instaleaza Node.js (o singura data): https://nodejs.org -> versiunea LTS.
+
+2) TEST (fara live): dublu-click pe  1-Porneste-TEST.bat
+   - prima data instaleaza componentele si descarca vocile (1-2 minute)
+   - se deschide singur panoul: http://localhost:3000/control
+   - Vlad cu sunet: http://localhost:3000/overlay  (da un click pe pagina pentru sunet)
+
+3) LIVE: intra live pe TikTok, apoi dublu-click pe  2-Porneste-LIVE.bat
+   - prima data iti cere numele contului de TikTok
+   - in OBS: Sursa noua -> Browser -> http://localhost:3000/overlay , 1080 x 1920,
+     bifeaza "Control audio via OBS"
+
+Oprire: inchide fereastra neagra (sau Ctrl + C).
+
+Detalii complete: README.md si CHARACTER.md
