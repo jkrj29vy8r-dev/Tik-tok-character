@@ -3,3 +3,6 @@ node_modules/
 data/*.json
 !data/.gitkeep
 *.log
+public/voice/*
+!public/voice/.gitkeep
+voice/todo.json

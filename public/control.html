@@ -41,6 +41,9 @@
   .log { max-height: 340px; overflow: auto; display: grid; gap: 6px; font-size: 14px; }
   .log div { padding: 6px 8px; border-radius: 8px; background: var(--bg); }
   .log small { color: var(--muted); margin-right: 6px; }
+  .log .mem { border-left: 3px solid var(--gold); }
+  .log .q { display: block; color: var(--muted); font-size: 13px; }
+  .log .nov { color: var(--blood); font-size: 12px; margin-left: 6px; }
   .preview iframe { width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 12px; background: #000; }
   .preview a { color: var(--gold); font-size: 13px; }
   .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
@@ -49,7 +52,6 @@
 <body>
 <header>
   <h1>🦇 Castelul lui Vlad.exe — panou</h1>
-  <span id="cAi" class="chip">AI</span>
   <span id="cVoice" class="chip">Voce</span>
   <span id="cConn" class="chip off">deconectat</span>
 </header>
@@ -68,8 +70,8 @@
 
     <section>
       <h2>Operator (tu)</h2>
-      <div class="row"><input id="sayText" type="text" placeholder="Vlad spune exact asta (fără AI)…"><button class="primary" id="sayBtn">Spune</button></div>
-      <div class="row"><input id="noteText" type="text" placeholder="Instrucțiune pentru următoarea replică AI (ex: „salut-o pe Maria, e ziua ei”)"><button id="noteBtn">Trimite notă</button></div>
+      <div class="row"><select id="lineCat"></select><input id="lineTo" type="text" placeholder="Către (nume pe ecran, opțional)"><button class="primary" id="lineBtn">🔊 Spune replica</button></div>
+      <div class="row"><input id="sayText" type="text" placeholder="Text liber (fără voce pregătită: apare ca subtitrare)…"><button id="sayBtn">Spune text</button></div>
       <div class="row">
         <button id="skipBtn">⏭ Sari replica</button>
         <button id="clearBtn">🧹 Golește coada</button>

@@ -158,6 +158,21 @@ body.transparent .sky, body.transparent .castle-bg { display: none; }
 }
 .subtitle.hidden { opacity: 0; transform: translateY(20px); }
 .speaker { font-family: Cinzel, serif; font-weight: 800; color: var(--gold); font-size: 26px; letter-spacing: 3px; margin-bottom: 8px; }
+.speaker .to { font-family: Inter, sans-serif; letter-spacing: 0; color: var(--ink); background: #e0193a33; border: 1px solid #e0193a88; padding: 2px 14px; border-radius: 99px; margin-left: 14px; font-size: 24px; }
+.speaker .to:empty { display: none; }
+.speaker .to::before { content: '→ '; color: var(--blood); }
+
+/* ── Cartea de rang ── */
+.rank-card {
+  position: absolute; left: 50%; top: 1150px; transform: translateX(-50%); z-index: 9; min-width: 600px; text-align: center;
+  background: linear-gradient(160deg, #2b0a12f2, #120914f2); border: 3px solid var(--gold); border-radius: 26px; padding: 26px 40px;
+  box-shadow: 0 0 60px #e3b45644; animation: rcIn .5s cubic-bezier(.2,1.4,.4,1);
+}
+.rc-k { color: var(--gold); letter-spacing: 6px; font-weight: 800; font-size: 22px; }
+.rc-name { font-size: 40px; font-weight: 800; margin-top: 6px; }
+.rc-rank { font-family: Cinzel, serif; font-size: 54px; font-weight: 800; color: #fff0c2; text-shadow: 0 0 24px var(--gold); margin: 6px 0; }
+.rc-next { color: var(--muted); font-size: 26px; }
+@keyframes rcIn { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
 #subText .w { opacity: .25; transition: opacity .15s; }
 #subText .w.on { opacity: 1; }
 

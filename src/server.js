@@ -3,14 +3,22 @@ import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import { WebSocketServer } from 'ws';
+import { LINES } from './lines.js';
 
-export function startServer({ config, director, onControlEvent, onSimToggle, log = console }) {
+
+export function startServer({ config, director, voices, onControlEvent, onSimToggle, log = console }) {
   const app = express();
   const pub = path.join(new URL('..', import.meta.url).pathname, 'public');
   app.use(express.static(pub));
   app.get('/', (_req, res) => res.redirect('/control.html'));
   app.get('/overlay', (_req, res) => res.sendFile(path.join(pub, 'overlay.html')));
   app.get('/control', (_req, res) => res.sendFile(path.join(pub, 'control.html')));
+  // Lista de replici pentru butoanele rapide din panou
+  app.get('/api/lines', (_req, res) => {
+    res.json(Object.fromEntries(Object.entries(LINES).map(([cat, list]) => [
+      cat, list.map((l) => ({ id: l.id, text: l.text, voice: Boolean(voices?.url(l.id)) })),
+    ])));
+  });
 
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/ws' });

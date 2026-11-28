@@ -1,0 +1,699 @@
+{
+  "voice": {
+    "provider": "Higgsfield",
+    "model": "text2speech_v2 (elevenlabs)",
+    "name": "Vlad",
+    "voice_id": "e5666b9c-99a2-4fac-8b4e-abee078b186d"
+  },
+  "generated": "2026-11-28",
+  "lines": {
+    "greet_2290934e": {
+      "text": "Bună seara, muritorilor! Contele Vlad s-a trezit. Intrați în castel, dar ștergeți-vă picioarele de usturoi.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_125435_55031a7d-831d-4ea2-ab87-48bc24865cc5.mp3"
+    },
+    "greet_b63d1618": {
+      "text": "S-a lăsat noaptea, deci castelul e deschis. Igor, aprinde lumânările LED! Bine ați venit, supușii mei!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_3d8830cf-95b1-43fe-99e2-f6d1fcd7846a.mp3"
+    },
+    "greet_8597d9cc": {
+      "text": "Am dormit cinci sute de ani și tot nu m-am obișnuit cu notificările voastre. Bună seara, castelule!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_e909a995-507c-411b-96cf-44a7adbe4718.mp3"
+    },
+    "gift_small_30f077f3": {
+      "text": "O picătură de energie! Simt cum îmi revine culoarea în obraji.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_d2bf7c64-0cde-4cd6-b8c0-b2f8e01acf37.mp3"
+    },
+    "gift_small_1c814863": {
+      "text": "Mulțumesc, muritorule. Gustul acesta… delicios.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_933a7023-ccae-4ae5-8d1a-c8d41dac7c98.mp3"
+    },
+    "gift_small_8278f67e": {
+      "text": "Igor, notează: încă un suflet generos pe lista bună a castelului.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_17cf27a2-0244-4033-86cd-3146a877de70.mp3"
+    },
+    "gift_small_a24abc1d": {
+      "text": "Nici boierii lui Ștefan nu erau atât de darnici. Mulțumesc!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_ead71dae-d629-4034-8197-1f687b7659d0.mp3"
+    },
+    "gift_small_17d268f3": {
+      "text": "Serverul meu respiră din nou. Mulțumesc frumos!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_07e6143c-eac0-4cdd-ab0a-57b66dd4c9c0.mp3"
+    },
+    "gift_small_6620c05f": {
+      "text": "Ah, ce gest nobil! Castelul îți mulțumește.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_39948ee0-9711-4d43-8628-f0bb2f8e1b1c.mp3"
+    },
+    "gift_small_d5e74844": {
+      "text": "Un dar pentru Conte! Pe barba mea de voievod, mulțumesc!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_20715d5c-ebd9-4cd0-b801-4f9b6e7d0b77.mp3"
+    },
+    "gift_small_d3ed1e40": {
+      "text": "Simt energie nouă în vene. Adică în cabluri. Mulțumesc!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_f4e63623-5255-4792-ab69-c3510b1f4c9b.mp3"
+    },
+    "gift_small_25015e0b": {
+      "text": "Ce drăguț din partea ta. Nu mușc. Azi.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130456_fbf27c17-f64f-4b0b-8d70-b6327ebcfdfe.mp3"
+    },
+    "gift_small_9481cb08": {
+      "text": "Mulțumesc! Pentru un muritor, ai maniere de aristocrat.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130459_4108a089-3adc-4ec7-a5bd-a183a2be9460.mp3"
+    },
+    "gift_group_20638bb1": {
+      "text": "Mulțumesc tuturor! Așa se hrănește un conte adevărat!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130625_0bc06613-d5e5-4c21-a2b5-96d1285cee21.mp3"
+    },
+    "gift_group_9d2fa74e": {
+      "text": "Vă trec pe toți în cartea de aur a castelului! Mulțumesc!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130501_e453666b-e47e-4968-8ce0-be907c8fbe62.mp3"
+    },
+    "gift_group_55c7a2a2": {
+      "text": "Ce ploaie de daruri! Igor, adu găleți, nu mai încap!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130502_5c023dad-b012-425e-82c9-83924f5c0b65.mp3"
+    },
+    "gift_group_fbfc27a9": {
+      "text": "Supușii mei, sunteți minunați. Castelul strălucește din cauza voastră!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130502_186f0f05-a510-45aa-8806-d9eee817e1d9.mp3"
+    },
+    "gift_combo_c6cc2764": {
+      "text": "Atâtea deodată?! Mă simt cu trei sute de ani mai tânăr!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130501_7c4623f2-12a8-48fc-9028-ca06664443b1.mp3"
+    },
+    "gift_combo_acc798ed": {
+      "text": "Igor, adu tronul cel bun! Avem un donator de seamă!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130502_0a68ebf2-528d-468b-bbb7-3d89a96838b9.mp3"
+    },
+    "gift_combo_e1d462c7": {
+      "text": "Un val întreg de daruri! Inima mea moartă bate din nou!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130502_7ff311db-2df7-4699-a441-8224c11763bf.mp3"
+    },
+    "gift_big_ee774810": {
+      "text": "PE TOȚI STRĂMOȘII MEI! Ce dar regal! Igor, cântă fanfara!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130501_4afb0761-0e80-4d1b-829e-9915ceca60ea.mp3"
+    },
+    "gift_big_a1eef9b7": {
+      "text": "Asta, muritorule, e un gest de voievod! Castelul nu va uita niciodată!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130625_f1ebe156-bfed-4523-8b8c-b396d45f90c5.mp3"
+    },
+    "gift_big_421d6ada": {
+      "text": "Simt o putere cum n-am mai simțit din 1462! Mulțumesc din adâncul sicriului!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130625_06d14416-9d77-4004-978a-64ee46dc1ee9.mp3"
+    },
+    "gift_big_c55c3fe3": {
+      "text": "Ridicați-vă, supuși! Avem printre noi un adevărat nobil!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130501_d01c4f1b-373d-4f93-b8b3-986cfe087fe6.mp3"
+    },
+    "gift_big_6c4e7fde": {
+      "text": "Generozitatea ta va fi scrisă în cronicile castelului, cu cerneală roșie!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130501_2e3cb532-3df0-40ef-ab6d-fa9c8253dc7e.mp3"
+    },
+    "gift_huge_3ab46f9e": {
+      "text": "Nu… se… poate! Igor! IGOR! Adu pelerina de gală! Avem un dar legendar!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130506_58496476-5da9-4161-82a5-4d299ac48d14.mp3"
+    },
+    "gift_huge_41171eef": {
+      "text": "De cinci sute nouăzeci și cinci de ani aștept un asemenea moment. Mă înclin în fața ta!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130507_5da956c4-d27d-4550-b96c-4428ca884d19.mp3"
+    },
+    "gift_huge_ea49086c": {
+      "text": "Ai trimis atâta energie că se aprind și luminile din Bran! Ești legenda acestui castel!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130506_69632c3e-bc59-46b9-9fc9-6da18928dae7.mp3"
+    },
+    "garlic_190e9cc9": {
+      "text": "NU! Nu e usturoi… chiar e USTUROI?! Igor, deschide geamurile!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130506_8e3fd0b1-bd9f-4f3b-b934-10d54527b45d.mp3"
+    },
+    "garlic_ce2062cf": {
+      "text": "Usturoi?! Trădare! …Bine, mulțumesc totuși. Dar trădare!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130507_236fd8a0-a9e7-410c-8454-a036a4e8d1a9.mp3"
+    },
+    "garlic_31d71629": {
+      "text": "Pe vremea mea te trimiteam la ocnă pentru asta. Acum doar te iubesc mai puțin. Glumesc.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130625_815802e5-23b6-4cb0-8b42-a50295cb24da.mp3"
+    },
+    "garlic_7325b4ca": {
+      "text": "Simt miros de usturoi… Mi se înmoaie colții! Cine a fost?!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130625_15d24641-b872-4c22-8331-53934e06403a.mp3"
+    },
+    "garlic_4020450a": {
+      "text": "Igor, adu masca de gaze! Chatul mă atacă cu arme chimice!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130625_736ad38f-77f1-4769-9c97-7bbbfbd8f16a.mp3"
+    },
+    "rank_boier_a733c0f8": {
+      "text": "Prin puterea Contelui, te ridic la rangul de Boier! Ai acum dreptul la un loc la masă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130506_cd0e0248-b520-41cf-b299-485d1d525e93.mp3"
+    },
+    "rank_cavaler_al_dragonului_35c35506": {
+      "text": "Îngenunchează, muritorule! De azi ești Cavaler al Dragonului! Ordinul te salută!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130506_99727092-79c3-4d6c-bce9-ecb0cbb7d891.mp3"
+    },
+    "rank_voievod_c2d6906f": {
+      "text": "Un nou Voievod în castel! Trâmbițe! Tunuri! Igor, fă și tu ceva zgomot!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130506_d435544c-653d-448f-8ec9-69548975f4d6.mp3"
+    },
+    "rank_mana_dreapta_a_contelui_f263370a": {
+      "text": "De azi ești Mâna Dreaptă a Contelui. Mai sus de atât e doar tronul meu.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130506_3452e1b2-57fc-404a-ba10-926ec5f335ad.mp3"
+    },
+    "rank_info_7f033e4b": {
+      "text": "Rangul tău e scris pe ecran, muritorule. Contele nu face socoteli, are oameni pentru asta.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_e73b23c9-4307-415b-9469-b18967c26794.mp3"
+    },
+    "castle_info_1bdc6fb2": {
+      "text": "Uitați-vă sus, pe zidul castelului: acolo scrie cât mai avem până la nivelul următor. Haideți, supuși!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_79e4e59d-3c4a-48cd-82a7-8bcabbe02947.mp3"
+    },
+    "follow_1f3ac0d9": {
+      "text": "Bun venit în castel! De acum sunteți supușii mei oficiali.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_5ea66b54-3ffb-4ffe-9b0d-1c7d55a469a5.mp3"
+    },
+    "follow_2c583870": {
+      "text": "Noi membri în Ordin! Nu vă temeți, nu mușc. Prea des.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_0a0be8ff-0db8-41c0-b09c-bd9b391c1159.mp3"
+    },
+    "follow_bd1fe053": {
+      "text": "Mulțumesc pentru urmărire! Ai ales castelul potrivit.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130511_77886a30-7a20-470d-bdbd-3ebed1f7450c.mp3"
+    },
+    "follow_01a3365e": {
+      "text": "Încă un suflet în castel! Igor, mai pune un scaun la masă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_0f1da438-8e33-4a18-ad0c-2e690f619c77.mp3"
+    },
+    "share_c22fab16": {
+      "text": "Ați dus vestea castelului mai departe! Așa se cuceresc ținuturi noi!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_052604d0-d819-4489-b4a9-554ebb6c6212.mp3"
+    },
+    "share_59534f6c": {
+      "text": "Heralzii mei digitali, vă mulțumesc pentru share!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130511_225d74d1-ee47-4e3f-a751-4785878f15ec.mp3"
+    },
+    "share_b7f7ce84": {
+      "text": "Mulțumesc pentru share! Pe vremea mea aveam nevoie de o armată pentru asta.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_1f04b255-940e-4771-81f2-d3d83646e36b.mp3"
+    },
+    "likes_4903e8f9": {
+      "text": "Ce de inimioare! Fiecare like e o bătaie de inimă pentru un conte fără inimă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130625_91ed62f5-3750-4f28-88f3-d4b27818a3ee.mp3"
+    },
+    "likes_4117f555": {
+      "text": "Mai apăsați, muritorilor! Simt că trăiesc!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_adf1a17b-3325-4e42-87fe-f4d640391ae8.mp3"
+    },
+    "likes_45c37322": {
+      "text": "Ecranul vostru trebuie să fie fierbinte de atâtea like-uri. Mulțumesc!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130510_00cd0926-dd50-4a6c-ac3f-e658efc4aaf5.mp3"
+    },
+    "welcome_back_5a6b9384": {
+      "text": "Ia uite cine s-a întors în castel! Ți-am păstrat locul la masă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130626_14e3e2e4-3375-4c62-be44-444281bc4797.mp3"
+    },
+    "welcome_back_986b80e2": {
+      "text": "Un nobil al castelului a intrat! Ridicați-vă, muritorilor!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130645_244380dd-98b5-4974-b549-c254c58d2cb3.mp3"
+    },
+    "welcome_back_644c61fe": {
+      "text": "Bine ai revenit! Castelul era mai rece fără tine.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130645_778ee5d3-6429-4dfb-ac9b-f009a8bfeb67.mp3"
+    },
+    "welcome_back_8545bfe3": {
+      "text": "Te recunosc! Un Conte nu uită niciodată o față. Sau un nume de utilizator.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130646_fe0e1937-ab91-4763-8223-963a34fa7442.mp3"
+    },
+    "sleep_c66ccd9f": {
+      "text": "Energie… zero… Igor… închide… capacul… Noapte bună, muritorilor…",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130645_334104b0-db60-48c3-96a4-2f9f160e0b97.mp3"
+    },
+    "sleep_df826c0f": {
+      "text": "Nu mai pot… sicriul mă cheamă… treziți-mă… cu ceva frumos…",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130645_d186a7d2-9b4a-4215-b184-2dbaa80ece0b.mp3"
+    },
+    "wake_7060b691": {
+      "text": "CINE M-A TREZIT?! …Ah, tu ești! Mi-ai dat viață! Pe barba mea, mă simt ca la 1462!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130645_16ff5066-4df6-4041-98ea-e42f77868d86.mp3"
+    },
+    "wake_ed9717b3": {
+      "text": "M-am întors din sicriu! Un conte nu moare niciodată, doar ia o pauză!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130645_91f89ddd-3b2d-4ef8-bd49-757334fad3ca.mp3"
+    },
+    "wake_b159f791": {
+      "text": "Ce vis urât am avut… era plin de usturoi. Mulțumesc că m-ai trezit!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130645_4f28c460-d673-4309-b468-1df2fdbe5726.mp3"
+    },
+    "thirsty_94f1a278": {
+      "text": "Igor… simt că mi se termină energia… castelul se răcește…",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130712_e0444c75-e906-42c1-b5d8-9e15ddbbbe33.mp3"
+    },
+    "thirsty_746efcfe": {
+      "text": "Mi-e o sete… de like-uri, de share-uri, de orice… muritorilor, nu mă lăsați!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130713_fe8e2c83-218e-47e5-9dd2-f21a4ce59f93.mp3"
+    },
+    "thirsty_6f59eaf2": {
+      "text": "Bara de sânge digital scade… dacă ajunge la zero, mă retrag în sicriu.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130713_5836db4e-f51a-4049-afee-0e2a29ab514c.mp3"
+    },
+    "dying_8460143b": {
+      "text": "S-s-sânge… Igor… serverul… se stinge…",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130712_5d2d4df9-d79f-4881-94a5-83c2ac89e936.mp3"
+    },
+    "dying_f253aef3": {
+      "text": "Văd… o lumină… nu… e doar telefonul cuiva…",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130713_359b2f5a-0096-42fd-b997-2a7917bc73ac.mp3"
+    },
+    "battle_start_ace55bf7": {
+      "text": "RĂZBOI! Castelul vecin ne atacă! Supușii mei, la ziduri!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130714_e2cbeb67-5b60-4f54-8998-846d77d7140b.mp3"
+    },
+    "battle_start_54d7de34": {
+      "text": "Se deschid porțile! Cine are curaj să vină la Contele Vlad? Muritorilor, apărați castelul!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130713_02792236-66b2-4f40-9f1a-2ebf16f81147.mp3"
+    },
+    "battle_start_7a1c6d49": {
+      "text": "Sună trâmbițele! Un alt castel vrea să ne cucerească. Nu în noaptea asta!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130714_a9a74866-6c1b-4fa8-96f8-943e819513c7.mp3"
+    },
+    "battle_start_b4f837d9": {
+      "text": "Bine ai venit pe câmpul de luptă, vecine. Te salut cu respect. Și te înfrâng cu plăcere.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130736_d74196a8-6ae2-48b0-9265-76b53c162bad.mp3"
+    },
+    "battle_lead_bbb95760": {
+      "text": "Suntem în față! Castelul nu cade!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130736_5df34d47-4862-402b-876c-69312016a715.mp3"
+    },
+    "battle_lead_3fb55669": {
+      "text": "Ha ha! Vecinul tremură! Așa, supușii mei!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130736_f2a49b5e-a241-448d-83dc-d9d29e413600.mp3"
+    },
+    "battle_lead_efc24300": {
+      "text": "Conducem! Igor, scrie asta în cronică, repede!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130736_1726392d-0a35-4721-b1e6-3ef7d2c0d54e.mp3"
+    },
+    "battle_behind_8ee79f3b": {
+      "text": "Ne depășesc! La ziduri, supuși!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130736_28eec222-6c7a-4e5a-af2d-acd9c7f124d6.mp3"
+    },
+    "battle_behind_cbee1055": {
+      "text": "Nu se poate! Vecinul ne trece în față! Castelul are nevoie de voi!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130736_81d50fc5-d85c-4306-b0f9-783bf5d619ed.mp3"
+    },
+    "battle_behind_cee7028c": {
+      "text": "Igor, ridică podul! Ne atacă din toate părțile!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130737_140739dc-eb54-4d39-bec6-e12acca5a54e.mp3"
+    },
+    "battle_hype_ca33cd73": {
+      "text": "Fiecare dar e o ghiulea trasă spre castelul vecin!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130736_9f56a9de-d981-45fd-924a-0e20cd677666.mp3"
+    },
+    "battle_hype_0a5065f1": {
+      "text": "Pe vremea mea luptam cu săbii. Acum luptăm cu trandafiri. E mai elegant.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130758_63441525-f6db-4978-8148-df79a07ce612.mp3"
+    },
+    "battle_hype_9cd5f621": {
+      "text": "Vecine, ai un live frumos. Păcat că pierzi.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130758_7c2152ec-c518-4df7-a0a2-e4be6c8aa9d0.mp3"
+    },
+    "battle_hype_e6b35b5e": {
+      "text": "Supușii mei, arătați-le cum luptă Transilvania!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130800_b802548f-a560-45c7-8e5f-a732e25d36fe.mp3"
+    },
+    "battle_hype_400c75e4": {
+      "text": "Nu vă speriați de scor. Un conte adevărat întoarce bătălia în ultimul minut!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130758_07fc8660-0027-4e4e-81c1-508e41a3ef47.mp3"
+    },
+    "battle_final_b811c686": {
+      "text": "Ultimele treizeci de secunde! Acum se scrie istoria castelului!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130759_1e85b0d4-452c-4c64-ad94-290fe0cc7782.mp3"
+    },
+    "battle_final_5bf4ca7b": {
+      "text": "Ultima ofensivă! Tot ce aveți, acum! Pentru castel!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130759_68ec85ac-45c9-4cf5-a135-b80631b97e03.mp3"
+    },
+    "battle_win_45ce3cd1": {
+      "text": "VICTORIE! Castelul a rezistat! Mulțumesc fiecăruia dintre voi!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130801_f205b85e-35ae-495c-97f1-7f21d5ec4a53.mp3"
+    },
+    "battle_win_77957b22": {
+      "text": "Am câștigat! Vecine, ai luptat cu onoare. Dar Contele nu se predă niciodată!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130758_684fd09f-a055-4f37-bcb8-6d3a248d2568.mp3"
+    },
+    "battle_win_0380fdbc": {
+      "text": "Sunați clopotele! Castelul lui Vlad rămâne neînvins!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130824_68183287-cd8a-445e-ab43-58f3e8e96756.mp3"
+    },
+    "battle_draw_9ef689de": {
+      "text": "Egalitate! Două castele, aceeași putere. Respect, vecine!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130824_ee6af861-1962-4116-8b2d-3efe643f2dc3.mp3"
+    },
+    "battle_lose_e7b232cc": {
+      "text": "Am… pierdut. Contele Vlad, învins. Felicitări, vecine. Accept pedeapsa ca un adevărat boier.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130824_985213b4-a4d1-424e-986a-a6507b2dc179.mp3"
+    },
+    "battle_lose_e3e4b1d9": {
+      "text": "Înfrângere… Igor, nu te uita la mine. Bine, bine, îmi fac pedeapsa.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130824_3c90f371-d2c5-4288-a5c6-598b729207f1.mp3"
+    },
+    "punish_garlic_41be5a91": {
+      "text": "Pedeapsa mea: recunosc oficial că usturoiul… are un gust… acceptabil. Gata. Am spus-o. Nu mă mai privește nimeni.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130823_bfa73a41-fe85-40ad-8bc5-d7bc4694fec0.mp3"
+    },
+    "punish_maria_bc6609e1": {
+      "text": "Pedeapsa mea: vă spun tuturor Măria Ta. Măria Ta din chat, Măria Ta de la ușă, Măria Ta Igor. Ce umilință!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130826_5c6931cc-b1ca-4c2a-b202-20c2463f4dbf.mp3"
+    },
+    "punish_rooster_f28964d1": {
+      "text": "Pedeapsa mea: imit cocoșul care anunță răsăritul, cel mai mare dușman al meu. Cucuriguuu! Ah, mă doare sufletul.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130823_1486b6a5-0a93-4408-a086-04f5280c6bce.mp3"
+    },
+    "punish_opera_8237434a": {
+      "text": "Pedeapsa mea: vă cânt o manea în stil de operă. Aaaa, inimioara meaaa, bate doar pentru taaa! Gata, ajunge.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130824_f109c6f6-c490-4f66-8952-d04c6081fbef.mp3"
+    },
+    "punish_influencer_7abfdb32": {
+      "text": "Pedeapsa mea: vorbesc ca un influencer de cincisprezece ani. Salutare, gașcă! Nu uitați de like și share, e literalmente iconic! Of, mă doare capul.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130848_094422dd-6c66-413b-8106-36fa43927496.mp3"
+    },
+    "punish_poem_52f2dab0": {
+      "text": "Pedeapsa mea: recit o poezie pentru castelul vecin. Castel vecin, ce frumos ești tu, dar castelul meu e mai frumos, ce să-i faci.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130848_d72ad2d8-e6e4-482e-8f0a-7d8d3308cb2a.mp3"
+    },
+    "punish_dance_f138d8be": {
+      "text": "Pedeapsa mea: dansez în sicriu. Igor, pune muzica. Nu, nu manele. Bine, și manele.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130848_f4c29773-5740-4606-82e7-f7fd862099a5.mp3"
+    },
+    "level_1_7d45b07c": {
+      "text": "Supușii mei! Am deblocat Turnul de Strajă! Liliecii-dronă sunt gata de patrulare!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130850_2762d883-4036-456c-9d91-c08d545a1d29.mp3"
+    },
+    "level_2_d5fb6d53": {
+      "text": "Istoric! Am deblocat Sala Tronului! Igor, adu pelerina roșie de gală, ne așezăm pe tron!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130848_9f9572b8-5496-4b4f-a380-16d9e9b57ac0.mp3"
+    },
+    "level_3_3bc8f8ae": {
+      "text": "Biblioteca Interzisă e deschisă! Acum vă pot spune poveștile secrete din 1462!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130849_dfa4f142-cf53-49e8-978f-11b18ab1335d.mp3"
+    },
+    "level_4_e731da32": {
+      "text": "Turnul Dragonului! Ordinul Dragonului s-a trezit! Ascultați-mi vocea de război!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130848_0c73029e-f613-4eff-a336-016b13051097.mp3"
+    },
+    "level_5_3c43a4b7": {
+      "text": "Cetatea Neagră! Am cucerit totul, împreună! Aceasta este forma mea finală!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130848_7faaaf65-f781-43de-9174-4e38e570731b.mp3"
+    },
+    "chat_hello_1a064167": {
+      "text": "Bună seara și ție! Intră, stai la masă, dar nu atinge paharul meu.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130914_0c33bb55-f57e-4981-a0c8-e6bca348956e.mp3"
+    },
+    "chat_hello_cb3e653e": {
+      "text": "Salutări din castel! Ai ajuns exact la ora de vârf a vampirilor.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130913_d661b85b-1962-470b-8fd5-626f92cb69da.mp3"
+    },
+    "chat_hello_561378d8": {
+      "text": "Bine ai venit în castel! Ia loc, Igor îți aduce un ceai. De mușețel. Nu întreba.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130913_0deb4d29-fc85-4d4b-96f3-edecb6b46af5.mp3"
+    },
+    "chat_hello_f90f1fb4": {
+      "text": "Salut, salut! Încă un suflet curajos care intră noaptea la Dracula.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130913_04a708bf-e45a-404a-961b-3b4cf340384f.mp3"
+    },
+    "chat_bye_aaeddc64": {
+      "text": "Pleci deja? Noapte bună, muritorule! Castelul te așteaptă mâine.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130913_a9c09edb-a02a-4184-ba35-9ebc21867f6b.mp3"
+    },
+    "chat_bye_d75fa4ec": {
+      "text": "Drum bun prin întuneric! Și ferește-te de usturoi.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130913_86420be8-6e7c-46a0-b5a5-05e82e8b94a1.mp3"
+    },
+    "chat_howareyou_3bf0281f": {
+      "text": "Cum să fiu? Mort, ca de obicei. Dar foarte bine dispus!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130913_e2aefa85-db9f-4e15-b858-dbf2f8dff755.mp3"
+    },
+    "chat_howareyou_45637164": {
+      "text": "Excelent, mulțumesc! Am dormit toată ziua în sicriu, ca un adevărat profesionist.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130913_5fc833f9-2e18-441f-bea6-d580b1caaf9e.mp3"
+    },
+    "chat_age_9453b814": {
+      "text": "Am cinci sute nouăzeci și cinci de ani. Dar pe cameră arăt de patru sute, nu?",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130934_77c34ae1-08ca-4642-90c8-8b0d39ae8253.mp3"
+    },
+    "chat_age_99be0ba3": {
+      "text": "Vârsta mea? Când m-am născut eu, Wi-Fi-ul era un porumbel cu bilet legat de picior.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130934_523f7d37-4b3f-4008-9632-555ff507f057.mp3"
+    },
+    "chat_real_24b05a64": {
+      "text": "Sunt un personaj AI, muritorule, operat de un om foarte priceput. Dar sufletul de conte e cât se poate de real.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130934_ab7da1c3-0be1-4b76-8b4a-6e1f61452dde.mp3"
+    },
+    "chat_real_79092718": {
+      "text": "Real? Sunt la fel de real ca usturoiul de care mă tem. Sunt un personaj digital, cu un om în spatele castelului.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130934_7e6f3540-ed9f-4dbe-8523-e46b4f0261bc.mp3"
+    },
+    "chat_where_bbe8404a": {
+      "text": "Locuiesc într-un server din pivnița castelului, în Transilvania. Wi-Fi-ul e slab, dar priveliștea e superbă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130934_38edbf41-a333-42f9-b852-4b55651084ae.mp3"
+    },
+    "chat_where_f3eb5745": {
+      "text": "De unde sunt? Din Transilvania, evident. Unde altundeva să locuiască un conte cu stil?",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130934_93571230-4bd1-47ec-8fda-e40606c895bb.mp3"
+    },
+    "chat_city_95c3077d": {
+      "text": "Ah, știu locurile acelea! Am trecut pe acolo călare, acum vreo cinci sute de ani. Oameni frumoși.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130935_05963878-a826-4263-810d-80cbc99cbd02.mp3"
+    },
+    "chat_city_3b616343": {
+      "text": "Un oraș nobil! Notez în cartea castelului de unde vin supușii mei.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130934_c5f726b9-edfc-48b4-8961-60246e3a46ed.mp3"
+    },
+    "chat_city_4d286083": {
+      "text": "Ce frumos! Castelul are supuși în toată țara. Și eu credeam că doar Igor mă ascultă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130956_66185178-3f02-4e20-8bef-9d0001ae3282.mp3"
+    },
+    "chat_name_1147e26a": {
+      "text": "Un nume frumos! L-am trecut în registrul castelului.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130957_650dbf8a-5e27-48c9-830c-85470770a35b.mp3"
+    },
+    "chat_birthday_57492792": {
+      "text": "E ziua ta?! La mulți ani, muritorule! Igor, scoate tortul cu lumânări LED! Cântăm toți: La mulți ani!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130957_b3e4d3a3-5a3a-442c-bb5f-4d1e2501af67.mp3"
+    },
+    "chat_pet_726b69b4": {
+      "text": "Ai un animal de companie? Și eu am. Se numește Igor. Glumesc, am și o sută de lilieci.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130956_87d197cb-9f6a-4df8-8502-038621cbd881.mp3"
+    },
+    "chat_garlic_daf0646b": {
+      "text": "Nu pronunța cuvântul acela în castelul meu! Igor, aerisește!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130957_2ea2c38b-3b5c-4149-acf7-6a3c66a16512.mp3"
+    },
+    "chat_garlic_8cbfaffb": {
+      "text": "Usturoiul e singurul meu dușman. Ăla și facturile la curent.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130956_16dfdc0c-26f5-48d9-9231-f8c1b7080c15.mp3"
+    },
+    "chat_garlic_79e68336": {
+      "text": "Nu glumi cu așa ceva. Am prieteni care n-au mai revenit dintr-o ciorbă de burtă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130956_7155b202-ae9b-4544-9bb4-9437d7fc359a.mp3"
+    },
+    "chat_igor_3abdb5c7": {
+      "text": "Igor e servitorul meu credincios. Repară serverul, aprinde lumânările și nu se plânge niciodată. Pentru că nu are voie.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_130956_33913e4e-ca7a-478f-a732-7f80429e614e.mp3"
+    },
+    "chat_igor_ec34849c": {
+      "text": "Igor? E aici, în spatele camerei. E timid. Și puțin cocoșat. Și foarte prost la Wi-Fi.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131021_1834d944-b0d5-4ef6-8d4f-7e88110a7862.mp3"
+    },
+    "chat_story_857d5b87": {
+      "text": "O poveste? În 1462, un boier mi-a adus o oglindă cadou. M-am uitat în ea și n-am văzut nimic. Am crezut că e defectă și l-am trimis înapoi la meșter. Meșterul încă mă caută.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131021_edb0e219-8883-4b63-a82d-4a0d4230e30e.mp3"
+    },
+    "chat_story_18a8f88d": {
+      "text": "Odată, în 1478, am încercat să comand o pizza la castel. Curierul a venit cu calul, a sunat la poartă și a fugit când a văzut liliecii. De atunci comand doar de la Igor.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131021_bcde418e-5d5b-4811-9409-3df589898a50.mp3"
+    },
+    "chat_story_4b8a4d27": {
+      "text": "Știți de ce nu ies ziua? În 1499 am ieșit o dată la soare, să cumpăr pâine. M-am întors bronzat. Toți boierii au râs de mine un secol.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131021_eaa7faef-4a93-411d-93de-8adc7fcd60b4.mp3"
+    },
+    "chat_story_fbd0eb74": {
+      "text": "Prima dată când am văzut un telefon, am crezut că e o oglindă care vorbește. I-am spus Măria Ta timp de trei zile, până mi-a zis Igor că e doar un Nokia.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131021_a77c2d9d-b8cc-4c62-938a-3550fc5860d0.mp3"
+    },
+    "chat_story_def98b6d": {
+      "text": "Am avut un vecin, un conte unguresc, care se lăuda mereu cu castelul lui. Eu l-am întrebat: castelul tău are Wi-Fi? Nu avea. Am câștigat discuția pentru următorii trei sute de ani.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131021_dcd27501-a4a2-40c3-858d-4cf3d81e2a6c.mp3"
+    },
+    "chat_joke_4e2cc952": {
+      "text": "De ce nu joacă vampirii cărți? Pentru că le e frică de pică. Igor, râzi!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131021_31a2261f-7254-41bd-be8b-938ca18d7347.mp3"
+    },
+    "chat_joke_7866ba4b": {
+      "text": "Ce le zice un vampir copiilor lui? Mâncați tot, că se răcește sângele. Adică supa. Supa!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131022_c4aa8bf8-7fc0-4a84-a2a4-4f13b1dddfde.mp3"
+    },
+    "chat_joke_73e6a29c": {
+      "text": "Știi de ce stau eu noaptea pe TikTok? Pentru că ziua e prea mult soare în comentarii.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131047_09606c59-ee75-46cb-babd-8898ab26392a.mp3"
+    },
+    "chat_joke_fd780833": {
+      "text": "Doctorul mi-a zis să mănânc mai multe legume. I-am zis: domnule doctor, sunt vampir. Mi-a zis: atunci măcar o roșie.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131048_dbcc51d6-b394-42de-aa5d-b3bd51b36570.mp3"
+    },
+    "chat_sing_bb77d72c": {
+      "text": "Să cânt? Vocea mea a speriat lupii din trei județe. Bine, un singur vers: la-la-la, castelul meu e cel mai frumooos!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131047_29080faf-0630-4f13-8e86-3cb6b1d3cc78.mp3"
+    },
+    "chat_sing_574bfe40": {
+      "text": "Nu cânt decât la pedepse. Regulile castelului. Dar poate pierd un battle diseară, cine știe.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131049_15015f25-c74c-4804-8183-dafa68420158.mp3"
+    },
+    "chat_love_22c067e6": {
+      "text": "Mulțumesc, muritorule! Și eu țin la tine. Dar nu spune nimănui, am o reputație de păstrat.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131049_bbd776bb-e93b-40dd-a716-f3c0663b0dae.mp3"
+    },
+    "chat_love_f0bffe97": {
+      "text": "Ești prea amabil. Dacă aș mai avea inimă, s-ar înroși.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131048_b1058d80-b6e6-4def-a86a-756f9d31b468.mp3"
+    },
+    "chat_love_e5cf5a97": {
+      "text": "Ah, complimente! Igor, notează, cineva mă iubește pe bune.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131048_b9fd5bcd-da6b-4c17-8bb3-689a9053d08c.mp3"
+    },
+    "chat_insult_e11c2560": {
+      "text": "Interesant. Pe vremea mea, cei care vorbeau așa ajungeau să curețe grajdurile castelului. Acum doar îi ignor elegant.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131048_d7f39e8c-e5bc-4966-8919-cd9f7c6c7360.mp3"
+    },
+    "chat_insult_042c7e50": {
+      "text": "Un conte nu răspunde la provocări. Răspunde doar la daruri și la complimente.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131114_99d2ac39-07c5-40e8-89c6-a720094b26c8.mp3"
+    },
+    "chat_school_7e6e05a4": {
+      "text": "Examen? Mult succes! Când eram tânăr, am picat la istorie. Ironic, pentru că eu am făcut-o.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131114_7001a6f5-1443-4639-98c4-62fa499fe41e.mp3"
+    },
+    "chat_school_85c16cc9": {
+      "text": "Învață, muritorule! Un conte respectă cartea. Mai ales cărțile cu vampiri.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131114_22e4b51f-3b56-469d-8a17-85cb00a96ea6.mp3"
+    },
+    "chat_food_dcdbc8cb": {
+      "text": "Eu mănânc doar energie digitală. Dar, ca să știi, o shaorma fără usturoi miroase divin.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131118_436b653e-b074-4673-938b-cec1cfddd412.mp3"
+    },
+    "chat_food_83f3ccb6": {
+      "text": "Mâncare? Igor gătește doar ciorbă de lilieci. E mai bună decât sună. Nu e.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131115_7636e9ec-e49c-4a41-aae6-a8aae8e81a09.mp3"
+    },
+    "chat_romance_92d30810": {
+      "text": "Dragostea? Am avut o contesă în 1470. M-a părăsit pentru unul care ieșea ziua.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131114_a3abc48a-c6de-456a-8c7a-f2bc6d33ed71.mp3"
+    },
+    "chat_romance_fbe6f9f5": {
+      "text": "Inima mea aparține castelului. Și, într-o oarecare măsură, Wi-Fi-ului.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131114_d4a04e04-2ab6-4de7-8788-dbf2b6697d21.mp3"
+    },
+    "chat_sun_ace999dc": {
+      "text": "Nu pomeni soarele în castelul meu! E cel mai mare dușman al meu, după usturoi.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131114_13b12cdb-3716-490b-a82e-8af6901f52a3.mp3"
+    },
+    "chat_sun_534d8435": {
+      "text": "Ziua dorm. Noaptea strălucesc. Așa funcționează contractul meu cu soarele.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131139_1a8ca3c0-65de-48ef-bc06-ad4f7f8a8442.mp3"
+    },
+    "chat_history_a0c2746e": {
+      "text": "Ștefan cel Mare? Un om de cuvânt. Mi-a rămas dator cu o cină din 1475. Încă aștept.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131139_31c56449-0155-4624-89dc-865d8b3e0ad8.mp3"
+    },
+    "chat_history_2af32710": {
+      "text": "Istoria? Eu nu am citit-o, eu am trăit-o. Și, sincer, cărțile au exagerat puțin.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131139_fc585093-5c02-4a0a-84af-3aa9cdcbb5c4.mp3"
+    },
+    "chat_sad_919dd647": {
+      "text": "Hei, muritorule. Dacă ți-e greu, vorbește cu cineva drag sau cu un specialist. Chiar și un conte are nevoie uneori de ajutor. Castelul e aici pentru tine.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131140_af37a590-7380-4a90-82c3-2b543c0b2167.mp3"
+    },
+    "chat_sad_87f87e1b": {
+      "text": "Nopțile grele trec, crede-mă, am trăit destule. Ai grijă de tine și caută pe cineva apropiat cu care să vorbești.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131139_6e424322-5ab5-4b89-8625-acd70c9be72e.mp3"
+    },
+    "chat_question_7bd0ff5d": {
+      "text": "Întrebare bună, muritorule. Las-o să se macereze în pivniță o sută de ani și îți răspund.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131140_0da70d15-6168-4461-9f82-ccd01b52bd26.mp3"
+    },
+    "chat_question_c50f77f2": {
+      "text": "Hmm… Igor, tu ce zici? Igor zice că depinde. Igor zice mereu că depinde.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131140_8b453552-ecd6-48b4-bcc5-ee38bc0677f5.mp3"
+    },
+    "chat_question_570bb560": {
+      "text": "Pe vremea mea nu se puneau asemenea întrebări. Dar îmi place curajul tău.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131139_63b5fca2-7f2b-472e-8869-1ba4e4340e18.mp3"
+    },
+    "chat_question_2a526a73": {
+      "text": "Răspunsul e simplu: depinde de faza lunii. Și de câte like-uri primim.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131206_b38f6f67-8b99-4044-b477-24fb1f0f6055.mp3"
+    },
+    "chat_question_43276595": {
+      "text": "Asta e o întrebare pentru Biblioteca Interzisă. Deblocăm castelul și aflăm împreună.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131207_9d83c75e-20a0-42a9-b9bb-b72005a389cb.mp3"
+    },
+    "chat_generic_33540a93": {
+      "text": "Chatul e foarte activ în seara asta. Îmi place. Simt energia voastră.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131207_0faa9f4b-9797-4991-a01f-6b8ef71e4eb8.mp3"
+    },
+    "chat_generic_6c53095b": {
+      "text": "Vă citesc pe toți, muritorilor. Un conte vede tot. Mai puțin în oglindă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131207_79c867ed-ec49-4eca-acb2-73fbc536785d.mp3"
+    },
+    "chat_generic_132573d4": {
+      "text": "Ce gașcă frumoasă e în castel diseară!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131207_451c2488-a0b0-4a7c-b8a7-eb778363310f.mp3"
+    },
+    "chat_generic_1622a215": {
+      "text": "Igor, ai auzit? Muritorii vorbesc despre mine. Normal.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131207_617acd02-b3e2-4d6d-bcdd-52f16d49078a.mp3"
+    },
+    "idle_468f11c4": {
+      "text": "Știți ce am descoperit azi? Trotineta electrică. Un cal fără cap, care merge pe curent. Pe vremea mea asta era vrăjitorie.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131207_4c79c3e2-a275-4741-80d2-8b73ace2b4d1.mp3"
+    },
+    "idle_fb22c4de": {
+      "text": "Întrebare pentru chat: ce ați alege? O noapte fără internet sau o zi întreagă cu usturoi? Scrieți-mi, sunt curios.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131207_81da85da-394e-4dc4-9de7-457384dd2277.mp3"
+    },
+    "idle_f2935bab": {
+      "text": "Igor! Iar a căzut serverul? Cum adică ai dat cu aspiratorul peste cablu? În cinci sute de ani n-ai învățat nimic!",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131232_83a91698-68a7-4e7d-8e32-d1cfecfa53ba.mp3"
+    },
+    "idle_bd04da9c": {
+      "text": "Mini-provocare: primul care scrie un compliment boieresc pentru castel primește titlul de Cronicar al serii.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131232_3e6e5318-7b3e-4117-b66b-7999f2920ba6.mp3"
+    },
+    "idle_a5e801d5": {
+      "text": "Spuneți-mi de unde sunteți! Vreau să știu din ce colțuri ale țării vin supușii mei.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131232_579e0ff1-52c0-4de4-8b03-0bd906f9b1c8.mp3"
+    },
+    "idle_0f75b622": {
+      "text": "Aerul condiționat, din câte am înțeles, e un mic dragon de gheață pe care oamenii îl țin captiv pe perete. Foarte crud.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131231_253510b7-ff44-40c5-a9d8-a91ba3f51b7f.mp3"
+    },
+    "idle_1d7621d4": {
+      "text": "Un sfat de cinci sute nouăzeci și cinci de ani: nu-ți pierde nopțile pe lucruri care nu contează. Pierde-le aici, la mine în castel.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131233_abb1ad31-6bc6-4b75-aa74-51dbd51fd108.mp3"
+    },
+    "idle_d1b08213": {
+      "text": "Mama lui Igor ne-a sunat pe WhatsApp. A trimis un mesaj vocal de șapte minute. Nici eu nu vorbesc atât, și sunt conte.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131233_d48b8e1e-ca1b-480f-b4f5-12df5eb649ea.mp3"
+    },
+    "idle_923a4f63": {
+      "text": "Ce liniște e în castel. Prea multă liniște. Muritorilor, scrieți ceva, că mă sperie ecoul.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131232_c8378b45-15d0-44b6-a116-715b23acb47a.mp3"
+    },
+    "idle_004a8d24": {
+      "text": "Am încercat azi o shaorma. Fără usturoi, evident. Vânzătorul m-a privit ca pe o fantomă. Ceea ce, tehnic vorbind, sunt.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131232_1095e341-aff3-4c0a-bf33-4efbdb458f82.mp3"
+    },
+    "idle_e7433928": {
+      "text": "Știați că liliecii mei au cont de TikTok? Au mai mulți urmăritori decât Igor. Igor e foarte supărat.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131251_4d60b987-dbe7-4a7e-ab26-d97437bbeb26.mp3"
+    },
+    "idle_17b86cd0": {
+      "text": "Dacă ajungem la Sala Tronului, vă promit un live special. Pelerină nouă, tron nou și poate o poveste interzisă.",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Lx9zC4XOIhES53occ96BElXZpB/hf_20261128_131251_680915c9-63ef-4e30-ab68-c84d1bd916e8.mp3"
+    }
+  }
+}

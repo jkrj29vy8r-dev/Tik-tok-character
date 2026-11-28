@@ -1,8 +1,7 @@
-// Pornire: Vlad.exe
+// Pornire: Vlad.exe (fără AI plătit: replici din cod + voce pre-generată pe Higgsfield)
 import { config } from './config.js';
 import { Memory } from './memory.js';
-import { Brain } from './brain.js';
-import { TTS } from './tts.js';
+import { VoiceBank } from './voicebank.js';
 import { Director } from './director.js';
 import { startServer } from './server.js';
 import { startSimulator } from './sources/simulator.js';
@@ -20,11 +19,10 @@ function time() {
 const simMode = process.argv.includes('--sim') || !config.tiktokUsername;
 
 const memory = new Memory(config.dataDir);
-const brain = new Brain({ apiKey: config.anthropicKey, model: config.claudeModel, effort: config.claudeEffort, log });
-const tts = new TTS({ apiKey: config.elevenKey, voiceId: config.elevenVoice, model: config.elevenModel, log });
-const director = new Director({ brain, tts, memory, config, log });
+const voices = new VoiceBank({ log });
+const director = new Director({ memory, voices, config, log });
 
-director.on('log', (e) => log.info(`🦇 [${e.emotion}] ${e.text}`));
+director.on('log', (e) => log.info(e.kind === 'speech' ? `🦇 [${e.emotion}]${e.to ? ` (→ ${e.to})` : ''}${e.voice ? '' : ' [fără voce]'} ${e.text}` : e.text));
 
 let sim = null;
 const setSim = (on) => {
@@ -32,7 +30,14 @@ const setSim = (on) => {
   if (!on && sim) { sim.stop(); sim = null; }
 };
 
-startServer({ config, director, log, onControlEvent: (e) => director.handle(e), onSimToggle: setSim });
+startServer({ config, director, voices, log, onControlEvent: (e) => director.handle(e), onSimToggle: setSim });
+
+// Vocile: descărcăm ce lipsește (o singură dată), apoi pornim.
+const vs = voices.status();
+if (vs.local < vs.total && vs.inManifest > vs.local) await voices.download();
+const after = voices.status();
+log.info(`[voce] ${after.local}/${after.total} replici au voce${after.missing.length ? ` · ${after.missing.length} fără voce (npm run voices:check)` : ''}`);
+
 director.start();
 
 let tiktok = null;
@@ -42,9 +47,6 @@ if (simMode) {
 } else {
   tiktok = startTikTok({ username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, onEvent: (e) => director.handle(e), log });
 }
-
-log.info(`[ai] ${brain.enabled ? `Claude activ (${config.claudeModel}, effort ${config.claudeEffort})` : 'FĂRĂ cheie Anthropic — doar replici scriptate'}`);
-log.info(`[voce] ${tts.enabled ? 'ElevenLabs' : 'vocea browserului (fallback)'}`);
 
 const shutdown = () => {
   log.info('Închid castelul... memoria e salvată.');

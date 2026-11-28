@@ -15,9 +15,9 @@
 | Să te simți văzut | **Memorie**: Vlad ține minte cine ești, de unde ești și ce i-ai povestit. „Andrei din Iași! Cum a mers examenul?” Un om pe care-l ții minte se întoarce. |
 | Battle-uri (meciuri) | **„Războiul castelelor”**: Vlad declară război teatral, comentează scorul live și strigă ultima ofensivă. Când pierde, face o pedeapsă amuzantă, iar asta e tot conținut. |
 | Interacțiune ieftină și deasă | **Usturoiul**: giftul ieftin „GG” (configurabil) e usturoi pentru el. Se enervează teatral, iar oamenii îl trimit din nou ca să-l vadă cum se enervează. |
-| Rezistență | AI-ul nu obosește, nu răgușește și reacționează personal la fiecare gift, chiar și la ora 2 noaptea. |
+| Rezistență | Personajul nu obosește, nu răgușește și reacționează la fiecare gift, chiar și la ora 2 noaptea, fără niciun cost pe live. |
 
-**Poziționare:** în live-urile românești de pe TikTok domină streamerii umani cu battle-uri și dedicații. Un personaj AI cu lore, lume care evoluează și memorie e foarte rar pe piața noastră. În plus, Dracula funcționează și în engleză, deci mai târziu poți face live-uri pentru piața internațională cu același personaj.
+**Poziționare:** în live-urile românești de pe TikTok domină streamerii umani cu battle-uri și dedicații. Un personaj digital cu lore, lume care evoluează și memorie e foarte rar pe piața noastră. În plus, Dracula funcționează și în engleză, deci mai târziu poți face live-uri pentru piața internațională cu același personaj.
 
 > Sincer: nimeni nu poate garanta că un personaj „rupe piața”. Conceptul are toate pârghiile care fac bani pe TikTok LIVE, dar succesul depinde de **consistență** (live la aceeași oră), de **calitatea vocii și a imaginii** și de **clipurile scurte** pe care le scoți din fiecare live (vezi secțiunea 6).
 
@@ -57,19 +57,20 @@
 
 | Mecanică | Unde e în cod | Detalii |
 |---|---|---|
-| Reacție la fiecare gift | `src/director.js` → `onGift` | Gifturile mici sunt grupate („Mulțumesc, Maria, Andrei și Bianca!”). Gifturile mari (≥99 monede) primesc o reacție personalizată scrisă de AI. |
+| Reacție la fiecare gift | `src/director.js` → `onGift` | Gifturile mici de la mai mulți oameni sunt grupate într-o singură mulțumire, cu toate numele pe ecran. Gifturile mari (≥99 monede) și cele legendare (≥1.000) au replici separate, mai spectaculoase. |
 | Bara de energie | `src/economy.js` → `ENERGY` | ~40 de minute de la plin la gol fără interacțiune; 100 de monede ≈ +35%. |
 | Sicriul | `director.js` → `fallAsleep` / trezire | Trezirea cere 30 de monede, adunate din oricâte gifturi. |
 | Nivelurile castelului | `economy.js` → `CASTLE_LEVELS` | Obiectiv comun, permanent, afișat sus pe ecran („încă 1.994 🪙”). |
 | Ranguri | `economy.js` → `RANKS` | De la Boier în sus, fiecare rang nou primește o ceremonie de înnobilare. |
 | Memorie | `src/memory.js` | Monede, vizite și fapte pe care spectatorii le-au spus despre ei. |
 | Battle | `director.js` → `onBattle*` | Declarație de război, schimbarea liderului, ultimele 30 s, victorie cu MVP-ul numit sau pedeapsă la înfrângere. |
-| Pedepse | `persona.js` → `PUNISHMENTS` | Rime, „Măria Ta”, manea în stil de operă etc. Durează 5 minute. |
+| Pedepse | `lines.js` → `PUNISHMENTS` | Manea în stil de operă, „Măria Ta”, cocoșul răsăritului etc. Fiecare e un mic număr jucat cu vocea lui. Bannerul stă pe ecran 5 minute. |
+| Răspunsuri la chat | `src/intents.js` | Recunoaște ~25 de intenții (salut, vârstă, „ești AI?”, povești, bancuri, usturoi, examene, zi de naștere, tristețe…) și răspunde la cel mai interesant mesaj. |
 | Bun venit pentru fideli | `director.js` → `onJoin` | Îi salută pe nume pe Boieri și pe cei care au venit de cel puțin 5 ori. |
 | Comenzi în chat | `!rang`, `!castel` | Fiecare spectator își vede rangul și cât mai e până la nivelul următor. |
 | Nobilii nopții | overlay | Top 3 donatori ai live-ului curent. |
 
-### Reguli etice (sunt și în prompt)
+### Reguli etice (sunt și în replici)
 - Vlad **nu cere gifturi unei persoane anume**, nu promite nimic în schimbul banilor și nu sugerează că cineva *trebuie* să doneze.
 - Dacă cineva pare minor sau spune că nu are bani, primește căldură: „prezența ta ajunge”.
 - „Sângele” e mereu metaforă. Nu există violență, gore, politică, ură sau conținut sexual.
@@ -93,7 +94,7 @@
 
 - **Paletă:** piele palidă-lavandă, ochi roșu aprins `#e0193a`, circuite cian `#42f5e3` (partea „.exe”), auriu `#e3b456` (medalionul Ordinului Dragonului) și noapte violet-închis.
 - **Overlay-ul actual** (SVG animat: clipește, mișcă gura pe voce, are 12 emoții și 7 animații) e un **MVP funcțional**. Pasul următor e un model **Live2D sau 3D (VRoid)** animat în VTube Studio, în aceleași culori.
-- **Vocea:** creeaz-o în ElevenLabs → *Voice Design*, cu o descriere de genul „voce gravă, teatrală, aristocratică, de bărbat bătrân, ușor accent est-european, care vorbește românește”. **Nu clona vocea unui actor sau a unei persoane reale.**
+- **Vocea:** presetul **„Vlad”** de pe Higgsfield (motor ElevenLabs): lentă, gravă, teatrală. Toate cele 172 de replici sunt generate o singură dată și redate pe live fără costuri. Dacă vrei vreodată altă voce, n-o clona pe a unui actor sau a unei persoane reale.
 
 ---
 

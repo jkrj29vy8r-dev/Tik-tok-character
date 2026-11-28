@@ -57,8 +57,7 @@
     $('sCastle').textContent = s.castle.name;
     $('sViewers').textContent = s.viewerCount ?? '–';
     $('sQueue').textContent = s.queue;
-    setChip($('cAi'), s.ai, s.ai ? 'AI: Claude' : 'AI: scriptat');
-    setChip($('cVoice'), s.voice, s.voice ? 'Voce: ElevenLabs' : 'Voce: browser');
+    if (s.voices) setChip($('cVoice'), s.voices.local === s.voices.total, `Voci: ${s.voices.local}/${s.voices.total}`);
     $('muteBtn').textContent = s.muted ? '🔊 Pornește vocea' : '🔇 Mut';
     $('muteBtn').dataset.muted = s.muted ? '1' : '';
     if (!energyTouched) $('energy').value = Math.round(s.energy);
@@ -66,15 +65,37 @@
 
   function addLog(e) {
     const el = document.createElement('div');
-    el.innerHTML = `<small>${new Date(e.at).toLocaleTimeString('ro-RO')} · ${e.emotion}</small>`;
-    el.append(document.createTextNode(e.text));
+    const t = new Date(e.at).toLocaleTimeString('ro-RO');
+    if (e.kind === 'memory') {
+      el.className = 'mem';
+      el.innerHTML = `<small>${t}</small>`;
+      el.append(document.createTextNode(e.text));
+    } else {
+      el.innerHTML = `<small>${t} · ${esc(e.emotion || '')}${e.to ? ` → ${esc(e.to)}` : ''}</small>`;
+      el.append(document.createTextNode(e.text));
+      if (e.voice === false) el.insertAdjacentHTML('beforeend', '<span class="nov">fără voce</span>');
+      if (e.quote) el.insertAdjacentHTML('beforeend', `<span class="q">la: „${esc(e.quote)}”</span>`);
+    }
     $('log').prepend(el);
     while ($('log').children.length > 80) $('log').lastChild.remove();
   }
 
   // operator
   $('sayBtn').onclick = () => { if ($('sayText').value.trim()) { op('say', { text: $('sayText').value }); $('sayText').value = ''; } };
-  $('noteBtn').onclick = () => { if ($('noteText').value.trim()) { op('note', { text: $('noteText').value }); $('noteText').value = ''; } };
+  $('lineBtn').onclick = () => op('line', { category: $('lineCat').value, to: $('lineTo').value.trim() });
+  const CAT_LABELS = {
+    greet: 'Salut de început', idle: 'Monolog', chat_story: 'Poveste', chat_joke: 'Banc', chat_hello: 'Salut cuiva',
+    gift_big: 'Mulțumire mare', gift_small: 'Mulțumire mică', garlic: 'Criză de usturoi', thirsty: 'Însetat',
+    battle_start: 'Battle: start', battle_hype: 'Battle: hype', battle_final: 'Battle: final', battle_win: 'Battle: victorie',
+    battle_lose: 'Battle: înfrângere', chat_birthday: 'La mulți ani', chat_sad: 'Încurajare', chat_bye: 'La revedere',
+  };
+  fetch('/api/lines').then((r) => r.json()).then((lines) => {
+    const cats = Object.keys(lines);
+    const first = Object.keys(CAT_LABELS).filter((c) => cats.includes(c));
+    const rest = cats.filter((c) => !first.includes(c));
+    $('lineCat').innerHTML = [...first, ...rest].map((c) => `<option value="${c}">${CAT_LABELS[c] || c} (${lines[c].length})</option>`).join('');
+  });
+  function esc(x) { return String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   $('skipBtn').onclick = () => op('skip');
   $('clearBtn').onclick = () => op('clear');
   $('endPun').onclick = () => op('endPunishment');
@@ -82,7 +103,6 @@
   $('energy').oninput = () => { energyTouched = true; };
   $('energyBtn').onclick = () => { op('energy', { value: Number($('energy').value) }); energyTouched = false; };
   $('sayText').onkeydown = (e) => e.key === 'Enter' && $('sayBtn').click();
-  $('noteText').onkeydown = (e) => e.key === 'Enter' && $('noteBtn').click();
 
   // evenimente de test
   $('gifts').onclick = (e) => {

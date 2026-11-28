@@ -1,11 +1,13 @@
-# 🦇 Vlad.exe: personaj AI pentru live-uri TikTok
+# 🦇 Vlad.exe: personaj pentru live-uri TikTok, fără costuri pe live
 
 Un vampir transilvănean de 595 de ani, „uploadat” într-un server, care face live pe TikTok. Vlad:
 - reacționează la fiecare gift;
-- vorbește cu oamenii din chat și ține minte cine sunt;
-- face battle-uri;
-- are o bară de energie care scade, adoarme în sicriu când ajunge la zero și se trezește din gifturi;
-- are un castel care crește cu toată comunitatea.
+- răspunde la chat și ține minte cine sunt oamenii;
+- face battle-uri, cu pedepse amuzante când pierde;
+- are o bară de energie: adoarme în sicriu când ajunge la zero și se trezește din gifturi;
+- are un castel care crește odată cu comunitatea.
+
+**Totul e logică din cod: nu folosește AI plătit.** Vocea lui Vlad e pre-generată o singură dată pe **Higgsfield** (172 de replici, ~55 de credite), deci pe live nu costă nimic.
 
 **Conceptul complet (personalitate, strategie, formate de live, riscuri): [CHARACTER.md](CHARACTER.md)**
 
@@ -14,17 +16,18 @@ Un vampir transilvănean de 595 de ani, „uploadat” într-un server, care fac
 ## Cum funcționează
 
 ```
-TikTok LIVE ──► sources/tiktok.js ──► director.js ──► brain.js (Claude): ce spune
- (sau simulator)                        │   ▲          tts.js (ElevenLabs): vocea
+TikTok LIVE ──► sources/tiktok.js ──► director.js ──► lines.js: ce spune (172 de replici)
+ (sau simulator)                        │   ▲           intents.js: ce vrea omul din chat
                                         │   └── memory.js: spectatori, ranguri, castel
                                         ▼
-                         server.js ──► /overlay (în OBS / LIVE Studio): Vlad animat
+                         server.js ──► /overlay (în OBS / LIVE Studio): Vlad animat + vocea
                                    └─► /control (pentru tine): operator, teste, log
 ```
 
-- **Regizorul** (`director.js`) decide ce spune Vlad și când. Folosește o coadă cu priorități: battle > gifturi mari > gifturi mici > follow-uri > chat > monolog.
-- **Gifturile mici** primesc replici instant, fără așteptare. **Gifturile mari și chatul** primesc răspunsuri scrise de AI.
-- **Fără cheie Anthropic** proiectul merge pe replici scriptate (gifturi, battle-uri, comenzi). Fără conversație liberă, dar bun pentru teste.
+- **Gifturi, follow-uri, share-uri, battle-uri:** fiecare tip are replicile lui (mulțumire mică, mare, legendară, criza de usturoi, ceremonie de rang, victorie, înfrângere cu pedeapsă etc.).
+- **Chatul:** `intents.js` recunoaște ce scriu oamenii: salut, „ce mai faci”, „câți ani ai”, „ești AI?”, „de unde ești”, povești, bancuri, usturoi, Igor, examene, ziua de naștere, complimente, tristețe și altele. Vlad răspunde la cel mai interesant mesaj, iar **numele omului apare pe ecran** lângă subtitrare („VLAD.EXE → Andrei”).
+- **Memoria:** din chat reține lucruri ca „e din Iași”, „are examen curând”, „are câine pe nume Rex”, „ține cu Steaua”. Le vezi în panou când omul revine, ca să-l poți saluta personal.
+- **Fără repetiții:** Vlad nu repetă o replică până nu le-a folosit pe celelalte din aceeași categorie.
 
 ---
 
@@ -36,21 +39,14 @@ TikTok LIVE ──► sources/tiktok.js ──► director.js ──► brain.js
    npm install
    cp .env.example .env        # pe Windows: copy .env.example .env
    ```
-3. Pornește **simulatorul**. Nu ai nevoie de nimic altceva:
+3. Pornește **simulatorul**:
    ```bash
    npm run sim
    ```
+   La prima pornire, aplicația **descarcă automat vocile** de pe Higgsfield în `public/voice/` (durează câteva secunde). Le poți descărca și separat, cu `npm run voices`.
 4. Deschide în Chrome:
-   - **http://localhost:3000/control**: panoul tău (butoane de test, operator, log);
+   - **http://localhost:3000/control**: panoul tău. Sus-dreapta trebuie să scrie „Voci: 172/172”.
    - **http://localhost:3000/overlay**: Vlad cu sunet. Dă click o dată pe pagină ca să pornească sunetul.
-
-### Cheile (în fișierul `.env`)
-| Variabilă | Pentru ce | Obligatoriu? |
-|---|---|---|
-| `TIKTOK_USERNAME` | contul de pe care faci live (fără @) | doar pentru live real |
-| `ANTHROPIC_API_KEY` | creierul (conversație, reacții personalizate), de pe console.anthropic.com | recomandat |
-| `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` | vocea lui Vlad | recomandat pentru live (vocea din browser nu merge de obicei în OBS) |
-| `CONTROL_PASSWORD` | parolă pentru panou | dacă pui `HOST=0.0.0.0` |
 
 ---
 
@@ -64,15 +60,29 @@ TikTok LIVE ──► sources/tiktok.js ──► director.js ──► brain.js
    Aplicația se conectează singură și reîncearcă automat dacă pică.
 3. **Pune overlay-ul în stream:**
    - **OBS** (dacă ai cheie de stream de la TikTok): *Sursă nouă → Browser*, URL `http://localhost:3000/overlay`, lățime **1080**, înălțime **1920**. Bifează *Control audio via OBS*. Canvas-ul OBS trebuie să fie vertical, 1080×1920.
-   - **TikTok LIVE Studio:** adaugă o sursă de tip link/browser dacă e disponibilă. Altfel, deschide `/overlay` în Chrome și folosește captură de fereastră.
-   - Vrei să pui overlay-ul peste camera ta sau peste alt fundal? Folosește `/overlay?transparent`.
+   - **TikTok LIVE Studio:** adaugă o sursă de tip link/browser dacă e disponibilă. Altfel, deschide `/overlay` în Chrome și folosește captură de fereastră (cu sunetul de la Chrome).
+   - Vrei overlay-ul peste camera ta? Folosește `/overlay?transparent`.
 4. **Ține panoul `/control` deschis pe alt ecran sau pe telefon.** Tu ești operatorul:
-   - **Spune**: Vlad rostește exact textul tău (răspunsuri sigure, anunțuri);
-   - **Notă pentru AI**: „salut-o pe Maria, e ziua ei”, iar următoarea replică ține cont de ea;
-   - **Sari replica / Golește coada / Mut**: frâna de urgență;
-   - **Energie**: setezi manual bara (de ex. o umpli la începutul live-ului).
+   - **Spune replica:** alegi o categorie (poveste, banc, la mulți ani, încurajare, battle…) și, opțional, un nume care apare pe ecran. Vlad o spune cu vocea lui.
+   - **Text liber:** apare ca subtitrare. Nu are voce pregătită.
+   - **Sari replica / Golește coada / Mut:** frâna de urgență.
+   - **Energie:** setezi manual bara (de ex. o umpli la începutul live-ului).
 
-> Citește secțiunea **Riscuri** din [CHARACTER.md](CHARACTER.md#7-riscuri-ce-trebuie-să-știi), mai ales partea despre regulile TikTok pentru AI și live-uri automatizate. Fii prezent la live.
+> Citește secțiunea **Riscuri** din [CHARACTER.md](CHARACTER.md#7-riscuri-ce-trebuie-să-știi), mai ales partea despre regulile TikTok pentru live-uri automatizate. Fii prezent la live.
+
+---
+
+## Vocea (Higgsfield)
+
+- Vocea folosită: **„Vlad”** (preset Higgsfield, motor ElevenLabs). Detaliile sunt în `voice/manifest.json`.
+- Fiecare replică are un ID calculat din textul ei. **Dacă modifici sau adaugi o replică** în `src/lines.js`, ea apare „fără voce” până îi generezi vocea:
+  ```bash
+  npm run voices:check     # arată replicile fără voce și le scrie în voice/todo.json
+  ```
+  Ai două variante:
+  - îmi ceri mie să le generez pe Higgsfield;
+  - le generezi tu pe higgsfield.ai, cu aceeași voce („Vlad”, Text to Speech, ElevenLabs), și salvezi fiecare fișier ca `public/voice/<id>.mp3`.
+- O replică fără voce apare doar ca subtitrare, iar în Chrome o citește și vocea browserului (în OBS, de obicei, nu).
 
 ---
 
@@ -80,23 +90,22 @@ TikTok LIVE ──► sources/tiktok.js ──► director.js ──► brain.js
 
 | Vreau să schimb… | Fișier |
 |---|---|
-| personalitatea, regulile, replicile instant, pedepsele, monologurile | `src/persona.js` |
+| replicile, pedepsele, monologurile | `src/lines.js` (apoi `npm run voices:check`) |
+| ce recunoaște din chat și ce ține minte | `src/intents.js` |
 | rangurile, nivelurile castelului, viteza energiei, giftul-usturoi | `src/economy.js` |
 | cuvintele interzise | `src/moderation.js` |
-| ritmul (cât de des răspunde la chat, după cât timp începe un monolog) | `.env`: `CHAT_INTERVAL_SEC`, `IDLE_AFTER_SEC`, `AI_GIFT_THRESHOLD` |
+| ritmul (cât de des răspunde la chat, după cât timp începe un monolog) | `.env`: `CHAT_INTERVAL_SEC`, `IDLE_AFTER_SEC` |
 | aspectul lui Vlad și al ecranului | `public/overlay.html`, `public/overlay.css` |
 
 Memoria spectatorilor și progresul castelului se salvează în `data/viewers.json` și `data/castle.json`. **Fă backup la ele**: sunt istoria comunității tale.
 
 ---
 
-## Costuri (estimare)
+## Costuri
 
-- **Claude:** implicit e `claude-opus-5-5` cu `CLAUDE_EFFORT=low` (cel mai bun model, setat pe răspunsuri rapide). O replică costă în jur de 1–2 cenți. Cu un chat activ (o replică la ~7–10 secunde), asta înseamnă câțiva dolari pe oră de live. Ca să reduci costul:
-  - mărește `CHAT_INTERVAL_SEC`;
-  - sau pune `CLAUDE_MODEL=claude-sonnet-5-5` (cam la jumătate de preț);
-  - sau `CLAUDE_MODEL=claude-haiku-5-5` (mult mai ieftin, mai puțin spumos).
-- **ElevenLabs:** se plătește la caracter. Un live activ consumă orientativ 30.000–50.000 de caractere pe oră. Alege planul după asta.
+- **Pe live: 0.** Nu există niciun API plătit care să ruleze în timpul live-ului.
+- **Vocea:** generată o singură dată pe Higgsfield (~55 de credite pentru tot setul). O replică nouă costă ~0,5 credite.
+- **Opțional:** o cheie Euler Stream (`EULER_API_KEY`) pentru o conexiune mai stabilă la TikTok.
 
 ---
 
@@ -105,24 +114,33 @@ Memoria spectatorilor și progresul castelului se salvează în `data/viewers.js
 ```bash
 npm test
 ```
-Testează gruparea gifturilor, rangurile, sicriul și trezirea, battle-urile și pedepsele, memoria, moderarea și comenzile.
+Verifică:
+- că fiecare situație are replici;
+- recunoașterea chatului și a faptelor de ținut minte;
+- gruparea gifturilor, rangurile, sicriul și trezirea;
+- battle-urile și pedepsele;
+- comenzile și panoul operatorului.
 
 ## Structură
 
 ```
 src/
-  index.js          pornire (live sau --sim)
-  director.js       regizorul: cozi, energie, battle, chat, monologuri
-  brain.js          Claude: JSON strict {say, emotion, action, remember}
-  persona.js        personalitatea + replici instant
+  index.js          pornire (live sau --sim), descarcă vocile
+  director.js       regizorul: cozi de priorități, energie, battle, chat, monologuri
+  lines.js          banca de 172 de replici (+ pedepse)
+  intents.js        recunoaște ce vrea omul din chat + faptele de ținut minte
+  voicebank.js      vocile pre-generate (manifest + descărcare)
   economy.js        ranguri, castel, energie, roluri de gifturi
   memory.js         memoria spectatorilor (JSON pe disc)
-  moderation.js     filtru intrare/ieșire
-  tts.js            ElevenLabs
+  moderation.js     filtru pentru chat
+  names.js          nume afișabile („andrei_2009xx” → „Andrei xx”)
   server.js         overlay + panou + WebSocket
   sources/tiktok.js     conexiunea TikTok LIVE
   sources/simulator.js  live fals pentru teste
+voice/manifest.json linkurile Higgsfield pentru fiecare replică
+scripts/voices.js   npm run voices / voices:check
 public/
   overlay.*         ecranul lui Vlad (1080×1920)
   control.*         panoul operatorului
+  voice/            fișierele audio (se descarcă automat)
 ```

@@ -34,6 +34,8 @@
       case 'alert': return giftAlert(m);
       case 'social': return socialAlert(m);
       case 'levelUp': return levelUp(m);
+      case 'rankCard': return rankCard(m);
+      case 'mvp': return socialAlert({ type: 'mvp', name: m.name });
       case 'wakeProgress': $('wakeFill').style.width = `${Math.round(m.progress * 100)}%`; return undefined;
       default: return undefined;
     }
@@ -136,6 +138,7 @@
     setEmotion(m.emotion);
     doAction(m.action);
     showSubtitle(m.text);
+    $('subTo').textContent = m.to || '';
     const words = m.text.split(/\s+/).length;
     const estMs = Math.max(1800, (words / 2.6) * 1000);
 
@@ -265,7 +268,8 @@
   function socialAlert(m) {
     const el = document.createElement('div');
     el.className = 'alert social';
-    el.innerHTML = `<div class="what">${m.type === 'follow' ? '🦇 a intrat în Ordin' : '📜 a dus vestea'} — <b>${esc(m.name)}</b></div>`;
+    const label = { follow: '🦇 a intrat în Ordin', share: '📜 a dus vestea', likes: '❤️ am ajuns la', mvp: '👑 MVP-ul bătăliei' }[m.type] || '';
+    el.innerHTML = `<div class="what">${label} — <b>${esc(m.name)}</b></div>`;
     pushAlert(el, 6000);
   }
   function pushAlert(el, ms) {
@@ -273,6 +277,20 @@
     box.prepend(el);
     while (box.children.length > 5) box.lastChild.remove();
     setTimeout(() => el.remove(), ms);
+  }
+
+  let rankTimer;
+  function rankCard(m) {
+    $('rcKicker').textContent = m.ceremony ? 'ÎNNOBILARE' : 'RANGUL TĂU';
+    $('rcName').textContent = m.name;
+    $('rcRank').textContent = m.rank;
+    $('rcNext').textContent = m.next ? `Încă ${fmt(m.remaining)} 🪙 până la ${m.next}` : (m.ceremony ? 'Ordinul Dragonului te salută' : 'Rangul suprem');
+    const el = $('rankCard');
+    el.classList.add('hidden');
+    void el.offsetWidth;
+    el.classList.remove('hidden');
+    clearTimeout(rankTimer);
+    rankTimer = setTimeout(() => el.classList.add('hidden'), 7000);
   }
 
   function levelUp(m) {
