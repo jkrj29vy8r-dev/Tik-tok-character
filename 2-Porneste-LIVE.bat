@@ -20,8 +20,9 @@ if errorlevel 1 (
   notepad .env
 )
 echo.
-echo  IMPORTANT: intra intai LIVE pe TikTok, apoi apasa o tasta aici.
-pause
+echo  Pornesc Vlad. Nu trebuie sa fii deja live: se conecteaza singur cand apesi Go LIVE in LIVE Studio.
+echo  (Mesajele "nu m-am putut conecta... reincerc" sunt normale pana intri live.)
+echo.
 start "" cmd /c "timeout /t 6 >nul & start http://localhost:3000/control"
 call npm start
 pause
