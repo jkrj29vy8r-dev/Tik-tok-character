@@ -1,5 +1,6 @@
 // Pornire: Vlad.exe (fără AI plătit: replici din cod + voce pre-generată pe Higgsfield)
 import { config } from './config.js';
+import path from 'node:path';
 import { Memory } from './memory.js';
 import { VoiceBank } from './voicebank.js';
 import { Director } from './director.js';
@@ -20,7 +21,8 @@ process.on('unhandledRejection', (err) => log.error(`[eroare] ${err?.stack || er
 
 const simMode = process.argv.includes('--sim') || !config.tiktokUsername;
 
-const memory = new Memory(config.dataDir);
+// Testul (simulatorul) are datele lui separate, ca gifturile false să nu ajungă în castelul real.
+const memory = new Memory(simMode ? path.join(config.dataDir, 'test') : config.dataDir);
 const voices = new VoiceBank({ log });
 const director = new Director({ memory, voices, config, log });
 

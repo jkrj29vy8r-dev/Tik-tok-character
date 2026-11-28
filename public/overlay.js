@@ -92,7 +92,9 @@
   let currentEmotion = 'neutral';
   function setEmotion(e) {
     vlad.classList.remove(`emo-${currentEmotion}`);
-    currentEmotion = mood === 'sleeping' ? 'sleeping' : e || 'neutral';
+    // Ochii închiși doar cât doarme cu adevărat (o replică de somn întârziată nu-i mai închide).
+    if (mood === 'sleeping') currentEmotion = 'sleeping';
+    else currentEmotion = e === 'sleeping' ? 'neutral' : e || 'neutral';
     vlad.classList.add(`emo-${currentEmotion}`);
   }
   let actionTimer;

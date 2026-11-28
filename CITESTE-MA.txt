@@ -16,6 +16,9 @@ VLAD.EXE - cum il pornesti
 Daca browserul zice "localhost refused to connect": asteapta cateva secunde si da Refresh (F5).
 Daca tot nu merge, fa o poza la fereastra neagra si trimite-o.
 
+Progres de la zero (castel, ranguri, memorie): dublu-click pe  3-Reseteaza-progresul.bat
+Testul (1-Porneste-TEST) are datele lui separate si nu atinge progresul de pe live.
+
 Oprire: inchide fereastra neagra (sau Ctrl + C).
 
 Detalii complete: README.md si CHARACTER.md

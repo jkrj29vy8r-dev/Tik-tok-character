@@ -22,6 +22,7 @@ const BATTLE_HYPE_EVERY_MS = 14_000;
 const LOW_ENERGY_TALK_MS = 75_000;
 const BIG_GIFT = 99;
 const HUGE_GIFT = 1000;
+const START_ENERGY = 60;
 
 export class Director extends EventEmitter {
   constructor({ memory, voices, config, log = console, now = () => Date.now() }) {
@@ -61,6 +62,8 @@ export class Director extends EventEmitter {
   start() {
     this.memory.castle.lives = (this.memory.castle.lives || 0) + 1;
     this.memory.save();
+    // Între live-uri, Contele s-a odihnit în sicriu: fiecare live începe cu cel puțin START_ENERGY.
+    this.energy = Math.max(this.energy, START_ENERGY);
     this.timer = setInterval(() => this.tick(), 1000);
     this.sayCat(this.energy > 0 ? 'greet' : 'sleep', { priority: P.CRITICAL });
     this.broadcastState(true);
