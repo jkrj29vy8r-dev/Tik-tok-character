@@ -6,3 +6,4 @@ data/*.json
 public/voice/*
 !public/voice/.gitkeep
 voice/todo.json
+dist-out/
