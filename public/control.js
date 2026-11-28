@@ -60,6 +60,13 @@
     $('sViewers').textContent = s.viewerCount ?? '–';
     $('sQueue').textContent = s.queue;
     if (s.voices) setChip($('cVoice'), s.voices.local === s.voices.total, `Voci: ${s.voices.local}/${s.voices.total}`);
+    if (!s.ai) setChip($('cAi'), false, 'AI: oprit (fără cheie)');
+    else {
+      const usd = (n) => n.toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+      const model = s.ai.model.includes('haiku') ? 'Haiku' : s.ai.model.includes('sonnet') ? 'Sonnet' : s.ai.model;
+      setChip($('cAi'), s.ai.enabled && !s.ai.overBudget,
+        `AI ${model}: ${usd(s.ai.spent)} $ live · ${usd(s.ai.hour)}/${usd(s.ai.budget)} $ oră${s.ai.overBudget ? ' (limită atinsă)' : ''}`);
+    }
     $('muteBtn').textContent = s.muted ? '🔊 Pornește vocea' : '🔇 Mut';
     $('muteBtn').dataset.muted = s.muted ? '1' : '';
     if (!energyTouched) $('energy').value = Math.round(s.energy);
@@ -73,7 +80,7 @@
       el.innerHTML = `<small>${t}</small>`;
       el.append(document.createTextNode(e.text));
     } else {
-      el.innerHTML = `<small>${t} · ${esc(e.emotion || '')}${e.to ? ` → ${esc(e.to)}` : ''}</small>`;
+      el.innerHTML = `<small>${t} · ${e.ai ? '🤖 AI · ' : ''}${esc(e.emotion || '')}${e.to ? ` → ${esc(e.to)}` : ''}</small>`;
       el.append(document.createTextNode(e.text));
       if (e.voice === false) el.insertAdjacentHTML('beforeend', '<span class="nov">fără voce</span>');
       if (e.quote) el.insertAdjacentHTML('beforeend', `<span class="q">la: „${esc(e.quote)}”</span>`);

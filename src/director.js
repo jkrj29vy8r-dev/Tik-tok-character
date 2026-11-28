@@ -9,6 +9,7 @@ import {
   ENERGY, energyMood, MOOD_LABELS, rankFor, nextRank, castleFor, giftSignature, tierFx,
 } from './economy.js';
 import { sanitizeIncoming, sanitizeOutgoing } from './moderation.js';
+import { renderMoment } from './brain.js';
 
 // Priorități: număr mic = mai important.
 export const P = { CRITICAL: 0, BIG_GIFT: 1, GIFT: 2, BATTLE: 2, SOCIAL: 3, CHAT: 4, IDLE: 5 };
@@ -31,9 +32,11 @@ const LIKE_BURST = 300; // la fiecare 300 de like-uri: o reacție scurtă
 const LIKE_BURST_EVERY_MS = 20_000;
 const VIEWER_MILESTONES = [10, 25, 50, 100, 200, 500, 1000];
 const OPERATOR_HOLD_MS = 1500; // după ce taci la microfon, Vlad mai așteaptă puțin
+const AI_BANTER_EVERY_MS = 50_000; // când e liniște: o glumă scrisă de AI cel mult o dată la 50 s
+const AI_GIFT_MIN_COINS = 5; // mulțumire pe nume pentru gifturi de la 5 monede (sau primul gift al cuiva)
 
 export class Director extends EventEmitter {
-  constructor({ memory, voices, config, log = console, now = () => Date.now() }) {
+  constructor({ memory, voices, config, brain = null, liveVoice = null, log = console, now = () => Date.now() }) {
     super();
     this.memory = memory;
     this.voices = voices;
@@ -72,6 +75,16 @@ export class Director extends EventEmitter {
     this.viewerMilestone = 0;
     this.idleTurn = 0;
     this.operatorUntil = 0; // modul VTuber: cât timp vorbește omul la microfon
+    // AI (opțional): ce s-a adunat de la ultima replică AI
+    this.brain = brain;
+    this.liveVoice = liveVoice;
+    this.aiJoins = [];
+    this.aiGifts = [];
+    this.aiPending = false;
+    this.lastAiAt = 0;
+    this.lastBanterAt = this.now();
+    this.giftedThisLive = new Set();
+    this.recentSaid = [];
     this.castleIndex = castleFor(memory.castle.totalCoins).index;
     this._id = 0;
     this._lastBroadcast = 0;
@@ -191,6 +204,11 @@ export class Director extends EventEmitter {
     }
     this.addEnergy(coins * ENERGY.perCoin);
     const kingChange = this.checkThrone(ev.user, name);
+    if (this.aiReady() && (coins >= AI_GIFT_MIN_COINS || !this.giftedThisLive.has(ev.user.userId))) {
+      this.aiGifts.push({ userId: ev.user.userId, name, gift: ev.giftName, count: ev.count, coins });
+      if (this.aiGifts.length > 6) this.aiGifts.shift();
+    }
+    this.giftedThisLive.add(ev.user.userId);
 
     // Ceremonie doar pentru rangurile mari; „Slugă” (primul gift) intră în mulțumirile normale.
     if (res?.rankUp && res.viewer.coins >= 100) {
@@ -296,6 +314,13 @@ export class Director extends EventEmitter {
     this.emit('overlay', { kind: 'join', name: speakableName(v.nickname, v.uniqueId), rank: rankFor(v.coins), returning: v.visits > 1 });
     if (this.greeted.has(v.userId)) return;
     const name = speakableName(v.nickname, v.uniqueId);
+    // Cu AI: salut PE NUME, scris pe loc (fideli + noi), adunați într-o singură replică.
+    if (this.aiReady()) {
+      this.greeted.add(v.userId);
+      if (!this.aiJoins.some((j) => j.userId === v.userId)) this.aiJoins.push(v);
+      if (this.aiJoins.length > 6) this.aiJoins.shift();
+      return;
+    }
     // Cei fideli: salut special, mereu.
     if (v.coins >= 100 || v.visits >= 5) {
       this.greeted.add(v.userId);
@@ -424,8 +449,12 @@ export class Director extends EventEmitter {
       }
     }
 
-    if (this.mood !== 'sleeping' && this.idleForSpeech()) {
-      if (this.pendingChat.length && now - this.lastChatReplyAt > this.config.chatIntervalSec * 1000) {
+    if (this.mood !== 'sleeping' && this.idleForSpeech() && this.aiReady()
+      && now - this.lastAiAt > this.config.aiIntervalSec * 1000
+      && (this.pendingChat.length || this.aiJoins.length || this.aiGifts.length)) {
+      this.aiTurn();
+    } else if (this.mood !== 'sleeping' && this.idleForSpeech()) {
+      if (this.pendingChat.length && now - this.lastChatReplyAt > this.config.chatIntervalSec * 1000 && !this.aiReady()) {
         this.replyToChat();
       } else if ((this.mood === 'thirsty' || this.mood === 'dying') && now - this.lastLowEnergyTalk > LOW_ENERGY_TALK_MS) {
         this.lastLowEnergyTalk = now;
@@ -435,7 +464,12 @@ export class Director extends EventEmitter {
         this.sayCat('explain', { priority: P.IDLE });
       } else if (!this.pendingChat.length && now - this.lastSpokeAt > this.config.idleAfterSec * 1000) {
         this.idleTurn += 1;
-        this.sayCat(this.idleTurn % 2 ? 'chat_prompt' : 'idle', { priority: P.IDLE });
+        if (this.aiReady() && now - this.lastBanterAt > AI_BANTER_EVERY_MS) {
+          this.lastBanterAt = now;
+          this.aiTurn('E liniște în chat. Fă o glumă scurtă sau o provocare amuzantă pentru chat, legată de ce se întâmplă acum în castel (cine e pe tron, câți suntem, energia). Poți tachina cu drag pe cineva care a scris mai devreme.');
+        } else {
+          this.sayCat(this.idleTurn % 2 ? 'chat_prompt' : 'idle', { priority: P.IDLE });
+        }
       }
     }
 
@@ -445,7 +479,62 @@ export class Director extends EventEmitter {
   }
 
   idleForSpeech() {
-    return !this.speaking && this.queue.length === 0 && !this.operatorActive;
+    return !this.speaking && this.queue.length === 0 && !this.operatorActive && !this.aiPending;
+  }
+
+  // ── AI ──────────────────────────────────────────────────────────────────
+  aiReady() {
+    return Boolean(this.brain?.enabled) && !this.brain.status().overBudget;
+  }
+
+  /** O replică AI care rezolvă tot ce s-a adunat: saluturi, mulțumiri, chat. */
+  async aiTurn(task = null) {
+    this.aiPending = true;
+    this.lastAiAt = this.now();
+    this.lastSpokeAt = this.now();
+    const chat = this.pendingChat.splice(0).sort((a, b) => b.weight - a.weight).slice(0, 6);
+    const joins = this.aiJoins.splice(0);
+    const gifts = this.aiGifts.splice(0);
+    const person = (v) => v && {
+      userId: v.userId, name: speakableName(v.nickname, v.uniqueId), rank: rankFor(v.coins || 0), visits: v.visits, notes: v.notes,
+    };
+    const people = [...new Map([...chat.map((c) => this.memory.get(c.user.userId)), ...gifts.map((g) => this.memory.get(g.userId))]
+      .filter(Boolean).map((v) => [v.userId, v])).values()].filter((v) => v.notes?.length || v.coins > 0).map(person);
+    const moment = renderMoment({
+      energy: this.energy,
+      viewerCount: this.viewerCount,
+      castle: castleFor(this.memory.castle.totalCoins).level.name,
+      throne: this.throne?.name,
+      battle: this.battle.active ? this.battle.opponent : null,
+      punishment: this.punishment?.text,
+      joins: joins.map(person),
+      gifts,
+      chat: chat.map((c) => ({ name: c.name, rank: rankFor(this.memory.get(c.user.userId)?.coins || 0), text: c.text })),
+      people,
+      task,
+      recent: this.recentSaid.slice(-6),
+    });
+    const names = [...new Set([...gifts.map((g) => g.name), ...joins.map((j) => speakableName(j.nickname, j.uniqueId)), ...chat.slice(0, 1).map((c) => c.name)])];
+    try {
+      const out = await this.brain.think(moment);
+      if (out?.say && sanitizeOutgoing(out.say)) {
+        for (const r of out.remember || []) this.memory.remember(r.userId, r.fact);
+        const audio = this.liveVoice ? await this.liveVoice.synth(sanitizeOutgoing(out.say)) : null;
+        this.enqueue({
+          lineId: null, text: sanitizeOutgoing(out.say), emotion: out.emotion, action: out.action, audio,
+          priority: gifts.length || joins.length ? P.SOCIAL : P.CHAT, to: names.slice(0, 3).join(', ') || null,
+          quote: chat[0]?.text || null, ai: true,
+        });
+        return;
+      }
+      // AI-ul n-a putut (buget, eroare): replici gratuite în loc
+      if (gifts.length) this.sayCat('gift_group', { priority: P.SOCIAL, to: joinNames(gifts.map((g) => g.name)) });
+      else if (joins.length) this.sayCat('greet_join', { priority: P.SOCIAL, to: names[0] });
+      else if (chat.length) this.sayCat(chat[0].category, { priority: P.CHAT, to: chat[0].name, quote: chat[0].text });
+      else if (task) this.sayCat('chat_prompt', { priority: P.IDLE });
+    } finally {
+      this.aiPending = false;
+    }
   }
 
   // Alege cel mai interesant mesaj din chat și răspunde la el.
@@ -517,8 +606,10 @@ export class Director extends EventEmitter {
       kind: 'speak', id: item.id, text: item.text, emotion: item.emotion, action: item.action,
       audio: item.audio, to: item.to, muted: this.muted,
     });
+    this.recentSaid.push(item.text);
+    if (this.recentSaid.length > 10) this.recentSaid.shift();
     this.emit('log', {
-      at: this.now(), kind: 'speech', text: item.text, emotion: item.emotion, to: item.to, quote: item.quote,
+      at: this.now(), kind: 'speech', ai: Boolean(item.ai), text: item.text, emotion: item.emotion, to: item.to, quote: item.quote,
       voice: Boolean(item.audio), lineId: item.lineId,
     });
   }
@@ -612,6 +703,7 @@ export class Director extends EventEmitter {
       viewerCount: this.viewerCount,
       muted: this.muted,
       voices: vs ? { local: vs.local, total: vs.total } : null,
+      ai: this.brain ? this.brain.status() : null,
       queue: this.queue.length,
     });
   }

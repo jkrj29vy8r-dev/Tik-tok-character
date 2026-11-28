@@ -4,6 +4,8 @@ import path from 'node:path';
 import { Memory } from './memory.js';
 import { VoiceBank } from './voicebank.js';
 import { Director } from './director.js';
+import { Brain } from './brain.js';
+import { LiveVoice } from './livevoice.js';
 import { startServer } from './server.js';
 import { startSimulator } from './sources/simulator.js';
 
@@ -24,7 +26,14 @@ const simMode = process.argv.includes('--sim') || !config.tiktokUsername;
 // Testul (simulatorul) are datele lui separate, ca gifturile false să nu ajungă în castelul real.
 const memory = new Memory(simMode ? path.join(config.dataDir, 'test') : config.dataDir);
 const voices = new VoiceBank({ log });
-const director = new Director({ memory, voices, config, log });
+const brain = config.anthropicKey
+  ? new Brain({ apiKey: config.anthropicKey, model: config.claudeModel, budgetPerHour: config.aiBudgetPerHour, log })
+  : null;
+const liveVoice = brain ? new LiveVoice({ voice: config.liveVoice, log }) : null;
+const director = new Director({ memory, voices, config, brain, liveVoice, log });
+log.info(brain
+  ? `[ai] PORNIT: ${config.claudeModel}, buget ${config.aiBudgetPerHour} $ / oră, voce ${config.liveVoice}`
+  : '[ai] oprit (fără ANTHROPIC_API_KEY în .env) — doar replici gratuite');
 
 director.on('log', (e) => log.info(e.kind === 'speech' ? `🦇 [${e.emotion}]${e.to ? ` (→ ${e.to})` : ''}${e.voice ? '' : ' [fără voce]'} ${e.text}` : e.text));
 

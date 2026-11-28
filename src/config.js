@@ -13,6 +13,13 @@ export const config = {
   controlPassword: process.env.CONTROL_PASSWORD || '',
 
   chatIntervalSec: num(process.env.CHAT_INTERVAL_SEC, 4),
+
+  // AI (opțional): fără cheie, Vlad merge doar pe replicile gratuite
+  anthropicKey: (process.env.ANTHROPIC_API_KEY || '').trim(),
+  claudeModel: process.env.CLAUDE_MODEL || 'claude-haiku-5-5',
+  aiBudgetPerHour: num(process.env.AI_BUDGET_PER_HOUR, 0.5),
+  aiIntervalSec: num(process.env.AI_INTERVAL_SEC, 5),
+  liveVoice: process.env.LIVE_VOICE || 'ro-RO-EmilNeural',
   idleAfterSec: num(process.env.IDLE_AFTER_SEC, 10),
 
   dataDir: process.env.DATA_DIR || DATA_DIR,

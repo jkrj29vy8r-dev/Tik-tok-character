@@ -16,6 +16,10 @@ VLAD.EXE - cum il pornesti
 Daca browserul zice "localhost refused to connect": asteapta cateva secunde si da Refresh (F5).
 Daca tot nu merge, fa o poza la fereastra neagra si trimite-o.
 
+AI (optional): dublu-click pe  4-Pune-cheia-AI.bat  si lipeste cheia de pe console.anthropic.com.
+   Cu AI, Vlad saluta pe nume, raspunde la orice si face caterinca. Cost: ~5 centi / ora (Haiku).
+   Limita de bani pe ora e in .env (AI_BUDGET_PER_HOUR). Fara cheie merge ca pana acum, gratuit.
+
 Progres de la zero (castel, ranguri, memorie): dublu-click pe  3-Reseteaza-progresul.bat
 Testul (1-Porneste-TEST) are datele lui separate si nu atinge progresul de pe live.
 

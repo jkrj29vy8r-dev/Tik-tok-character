@@ -270,3 +270,52 @@ test('modul VTuber: cât vorbește omul la microfon, Vlad tace și oprește repl
   assert.equal(said.length, 1, 'își spune replica după');
   d.stop();
 });
+
+// ── AI (cu un „creier” fals, fără costuri) ──
+function setupAI(thinkImpl) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vlad-ai-'));
+  const memory = new Memory(dir);
+  let calls = 0;
+  const brain = {
+    enabled: true, busy: false,
+    status: () => ({ overBudget: false }),
+    think: async (moment) => { calls += 1; return thinkImpl(moment); },
+  };
+  const liveVoice = { synth: async () => 'data:audio/mpeg;base64,AAAA' };
+  const d = new Director({ memory, voices: fakeVoices, config: { ...cfg, aiIntervalSec: 0 }, brain, liveVoice, log: quiet });
+  const said = [];
+  d.on('overlay', (m) => { if (m.kind === 'speak') { said.push(m); setImmediate(() => d.speechDone(m.id)); } });
+  return { d, memory, said, calls: () => calls };
+}
+
+test('AI: o singură replică salută pe nume, mulțumește pentru gift și răspunde la chat', async () => {
+  let seen = '';
+  const { d, memory, said, calls } = setupAI((moment) => {
+    seen = moment;
+    return { say: 'Bun venit, Ana! Andrei, mersi de gogoașă! Mihai, am 595 de ani.', emotion: 'happy', action: 'bow', remember: [{ userId: 'm1', fact: 'e din Brașov' }] };
+  });
+  d.handle({ type: 'join', user: { userId: 'a1', nickname: 'Ana' } });
+  d.handle({ type: 'gift', user: andrei, giftName: 'Doughnut', count: 1, coins: 30 });
+  d.handle({ type: 'chat', user: { userId: 'm1', nickname: 'Mihai' }, text: 'câți ani ai? sunt din Brașov' });
+  await flush(450); // trece replica-semnătură a giftului
+  await d.aiTurn();
+  await flush(450);
+  assert.equal(calls(), 1);
+  assert.match(seen, /AU INTRAT ACUM[\s\S]*Ana/);
+  assert.match(seen, /GIFTURI PRIMITE[\s\S]*Andrei: 1× Doughnut/);
+  assert.match(seen, /CHAT[\s\S]*Mihai/);
+  const ai = said.find((s) => s.text.startsWith('Bun venit, Ana'));
+  assert.ok(ai, 'replica AI a fost spusă');
+  assert.ok(ai.audio.startsWith('data:audio/mpeg'));
+  assert.ok(memory.get('m1').notes.includes('e din Brașov'));
+  d.stop();
+});
+
+test('AI: dacă AI-ul nu răspunde (buget/eroare), Vlad folosește replicile gratuite', async () => {
+  const { d, said } = setupAI(() => null);
+  d.handle({ type: 'join', user: { userId: 'a1', nickname: 'Ana' } });
+  await d.aiTurn();
+  await flush(450);
+  assert.ok(said.some((s) => s.to === 'Ana' && s.audio?.startsWith('/voice/')));
+  d.stop();
+});

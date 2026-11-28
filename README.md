@@ -82,6 +82,16 @@ TikTok LIVE ──► sources/tiktok.js ──► director.js ──► lines.js
 
 ---
 
+## 🤖 AI (opțional): Vlad vorbește liber
+
+Cu o cheie Anthropic, Vlad **salută pe nume**, **mulțumește pe nume** pentru gifturi, **răspunde la orice** din chat și face **caterincă**, totul într-o singură replică („Bun venit, Ana! Andrei, mersi de gogoașă!”).
+
+- **Model:** `claude-haiku-5-5`, ieftin și rapid. Costă ~0,0001 $ pe replică, adică câțiva cenți pe oră de live.
+- **Vocea replicilor AI:** voce neuronală Microsoft în română (`ro-RO-EmilNeural`), gratuită. Replicile fixe (gifturi, tron, battle) rămân pe vocea Higgsfield.
+- **Buget:** `AI_BUDGET_PER_HOUR` în `.env` (implicit 0,5 $). Peste limită, Vlad trece automat pe replicile gratuite. În panou vezi live cât s-a cheltuit.
+- **Cheia:** dublu-click pe `4-Pune-cheia-AI.bat` și lipește cheia de pe console.anthropic.com. **Nu arăta niciodată fișierul `.env` și nu-l pune pe live.**
+- Ca să treci pe Sonnet (mai amuzant, ~1,5–2,5 $ pe oră): `CLAUDE_MODEL=claude-sonnet-5-5` în `.env`.
+
 ## 🎙️ Modul VTuber (recomandat: TikTok vrea un om real pe live)
 
 TikTok poate restricționa live-urile care par complet automate („nu e destul de entertaining”). Cea mai bună protecție e **să fii tu vocea lui Vlad**, cel puțin din când în când:
