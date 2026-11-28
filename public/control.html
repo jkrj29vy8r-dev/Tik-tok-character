@@ -51,7 +51,7 @@
 </head>
 <body>
 <header>
-  <h1>🦇 Castelul lui Vlad.exe — panou</h1>
+  <h1>🦇 Castelul lui Vlad.exe — panou <small id="ver" style="color:var(--muted);font-weight:600"></small></h1>
   <span id="cVoice" class="chip">Voce</span>
   <span id="cConn" class="chip off">deconectat</span>
 </header>
@@ -66,6 +66,17 @@
         <div><b id="sViewers">–</b><span>spectatori</span></div>
         <div><b id="sQueue">–</b><span>în coadă</span></div>
       </div>
+    </section>
+
+    <section>
+      <h2>🎙️ Modul VTuber (tu vorbești prin Vlad)</h2>
+      <div class="row">
+        <button class="primary" id="micBtn">🎙️ Pornește microfonul</button>
+        <div style="flex:1;min-width:120px;height:14px;border-radius:99px;background:var(--bg);overflow:hidden"><div id="micLevel" style="height:100%;width:0;background:var(--blood)"></div></div>
+        <span id="micState" class="chip">oprit</span>
+      </div>
+      <div class="row"><span>Sensibilitate</span><input id="micSens" type="range" min="1" max="100" value="45"></div>
+      <p class="hint">Vorbește în microfon: gura lui Vlad se mișcă după vocea ta, iar replicile lui automate se opresc cât vorbești. Vocea ta intră în live prin microfonul din LIVE Studio (poți folosi un efect de voce gravă).</p>
     </section>
 
     <section>

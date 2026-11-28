@@ -36,7 +36,7 @@ const cats = (said) => said.map((s) => s.category);
 test('fiecare categorie folosită de cod are replici', () => {
   const needed = [
     'greet', 'gift_small', 'gift_group', 'gift_combo', 'gift_big', 'gift_huge', 'garlic', 'follow', 'share', 'likes',
-    'welcome_back', 'sleep', 'wake', 'thirsty', 'dying', 'throne_first', 'throne_new', 'explain', 'likes_energy', 'battle_start', 'battle_lead', 'battle_behind', 'battle_hype',
+    'welcome_back', 'sleep', 'wake', 'thirsty', 'dying', 'throne_first', 'throne_new', 'explain', 'likes_energy', 'greet_join', 'likes_burst', 'viewers_up', 'chat_prompt', 'chat_busy', 'battle_start', 'battle_lead', 'battle_behind', 'battle_hype',
     'battle_final', 'battle_win', 'battle_draw', 'battle_lose', 'rank_info', 'castle_info', 'idle',
     'chat_question', 'chat_generic',
     ...RANKS.filter((r) => r.min >= 100).map((r) => `rank_${r.name}`),
@@ -234,5 +234,39 @@ test('operatorul: replică din bancă sau text liber', async () => {
   assert.equal(said[0].to, 'Maria');
   assert.equal(said[1].text, 'Test de la operator.');
   assert.equal(said[1].audio, null);
+  d.stop();
+});
+
+test('personaj viu: salută vocal oamenii care intră (dozat la 9 s)', async () => {
+  const { d, said } = setup();
+  d.handle({ type: 'join', user: { userId: 'n1', nickname: 'Ana' } });
+  d.handle({ type: 'join', user: { userId: 'n2', nickname: 'Dan' } });
+  await flush(50);
+  const greets = said.filter((s) => s.category === 'greet_join');
+  assert.equal(greets.length, 1);
+  assert.equal(greets[0].to, 'Ana');
+  d.stop();
+});
+
+test('personaj viu: reacționează la valuri de like-uri', async () => {
+  const { d, said } = setup();
+  d.handle({ type: 'like', user: andrei, count: 320, total: 320 });
+  await flush(50);
+  assert.ok(cats(said).includes('likes_burst'));
+  d.stop();
+});
+
+test('modul VTuber: cât vorbește omul la microfon, Vlad tace și oprește replica curentă', async () => {
+  const { d, said } = setup();
+  const stops = [];
+  d.on('overlay', (m) => m.kind === 'stop' && stops.push(m));
+  d.operatorTalking(true);
+  d.operator({ action: 'line', category: 'chat_joke' });
+  await flush(300);
+  assert.equal(said.length, 0, 'nu vorbește peste om');
+  assert.equal(d.idleForSpeech(), false);
+  d.operatorUntil = 0; // omul a tăcut
+  await flush(900);
+  assert.equal(said.length, 1, 'își spune replica după');
   d.stop();
 });

@@ -40,6 +40,8 @@
       case 'throne': return coronation(m);
       case 'giftStreak': return showCombo(m);
       case 'mvp': return socialAlert({ type: 'mvp', name: m.name });
+      case 'mic': micLevel = m.level; micTalking = m.talking; micAt = Date.now(); return undefined;
+      case 'chat': return lookAtChat();
       case 'wakeProgress': $('wakeFill').style.width = `${Math.round(m.progress * 100)}%`; return undefined;
       default: return undefined;
     }
@@ -234,10 +236,14 @@
     if (!silent) { speakingId = null; $('subtitle').classList.add('hidden'); }
   }
 
-  document.addEventListener('pointerdown', () => $('soundBtn').classList.add('hidden'));
+  document.addEventListener('pointerdown', () => {
+    $('soundBtn').classList.add('hidden');
+    ensureAudio();
+    audioCtx?.resume().then(startAmbient).catch(() => {});
+  });
   $('soundBtn').onclick = () => {
     ensureAudio();
-    audioCtx?.resume();
+    audioCtx?.resume().then(startAmbient).catch(() => {});
     $('soundBtn').classList.add('hidden');
   };
 
@@ -261,6 +267,10 @@
     }, step);
   }
 
+  let micLevel = 0;
+  let micTalking = false;
+  let micAt = 0;
+
   // gura: amplitudine audio sau „bla-bla” sintetic
   const buf = new Uint8Array(256);
   let mouth = 0;
@@ -274,7 +284,13 @@
     } else if (synthMouth) {
       target = 0.25 + 0.55 * Math.abs(Math.sin(t / 95)) * (0.6 + 0.4 * Math.sin(t / 333));
     }
+    // Modul VTuber: vocea omului de la microfon mișcă gura
+    if (Date.now() - micAt < 400 && micTalking) {
+      target = Math.max(target, Math.min(1, 0.12 + micLevel * 1.1) * (0.75 + 0.25 * Math.sin(t / 70)));
+    }
     mouth += (target - mouth) * 0.45;
+    // capul „vorbește” și el puțin când gura e deschisă
+    vlad.style.setProperty('--talk', (mouth * 6).toFixed(2));
     vlad.style.setProperty('--mouth', mouth.toFixed(3));
     requestAnimationFrame(loop);
   })(0);
@@ -432,6 +448,7 @@
       case 'chime': [1318, 1760, 2637].forEach((f, i) => tone(f, i * 0.1, 0.9, 'sine', 0.25)); break;
       case 'bats': for (let i = 0; i < 12; i++) tone(rnd(3500, 6000), i * 0.05, 0.04, 'sine', 0.15, rnd(2500, 4000)); break;
       case 'thunder': noise(0, 2.2, 0.9, 400); tone(45, 0, 1.6, 'sine', 0.8, 30); break;
+      case 'thunderSoft': noise(0, 2.6, 0.35, 260); break;
       case 'final': noise(0, 2.8, 1, 300); [55, 82, 110, 165].forEach((f) => tone(f, 0.1, 2.6, 'sawtooth', 0.15)); break;
       default: break;
     }
@@ -482,6 +499,113 @@
     comboTimer = setTimeout(() => c.classList.add('hidden'), 2500);
     if (m.count % 5 === 0) playFx('blood', 1);
   }
+
+  // ── VIU: privire, mimică, legănat, fundal ──────────────────
+  const NO_LIFE = params.has('static');
+  function setLook(x, y) {
+    vlad.style.setProperty('--lx', `${x}px`);
+    vlad.style.setProperty('--ly', `${y}px`);
+  }
+  let lookHold = 0;
+  (function saccade() {
+    if (!NO_LIFE && Date.now() > lookHold) {
+      // privește prin cameră: mai des spre centru (spre public)
+      const r = Math.random();
+      if (r < 0.45) setLook(0, 0);
+      else setLook(rnd(-9, 9), rnd(-5, 5));
+    }
+    setTimeout(saccade, rnd(900, 3200));
+  })();
+  function lookAtChat() {
+    lookHold = Date.now() + 1400;
+    setLook(-9, 6);
+    pulseClass(vlad, 'nod', 700);
+  }
+  function pulseClass(el, cls, ms) {
+    el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), ms);
+  }
+  // micro-expresii când nu vorbește
+  const MICRO = ['mx-brow', 'mx-smirk', 'mx-squint', 'mx-tilt'];
+  (function micro() {
+    if (!NO_LIFE && !speakingId && mood !== 'sleeping') {
+      const mx = MICRO[Math.floor(Math.random() * MICRO.length)];
+      pulseClass(vlad, mx, 1400);
+      if (Math.random() < 0.18) doAction('cape');
+    }
+    setTimeout(micro, rnd(3500, 8000));
+  })();
+  // viață pe fundal: lilieci care trec, fulgere rare
+  (function ambientLife() {
+    if (!NO_LIFE && mood !== 'sleeping') {
+      const box = $('fx');
+      const n = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement('div');
+        el.className = 'pt fly bg-bat';
+        el.textContent = '🦇';
+        el.style.fontSize = `${rnd(36, 64)}px`;
+        el.style.setProperty('--y', `${rnd(250, 700)}px`);
+        el.style.setProperty('--dy', `${rnd(-200, 120)}px`);
+        el.style.setProperty('--s', rnd(0.6, 1).toFixed(2));
+        el.style.setProperty('--d', `${rnd(4, 7).toFixed(1)}s`);
+        el.style.animationDelay = `${rnd(0, 1.2).toFixed(2)}s`;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 9000);
+      }
+    }
+    setTimeout(ambientLife, rnd(7000, 14000));
+  })();
+  (function lightning() {
+    if (!NO_LIFE && mood !== 'sleeping' && !currentForm) {
+      const fl = $('fxFlash');
+      fl.style.background = '#cfd8ff';
+      fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+      if (!PREVIEW) setTimeout(() => sfx('thunderSoft'), 400);
+    }
+    setTimeout(lightning, rnd(45000, 90000));
+  })();
+
+  // ── Muzică ambientală (sintetizată, în surdină; scade când vorbește cineva) ──
+  let ambient = null;
+  function startAmbient() {
+    if (ambient || PREVIEW || params.has('nomusic') || !audioCtx || audioCtx.state !== 'running') return;
+    const ctx = audioCtx;
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 4);
+    master.connect(ctx.destination);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 3;
+    const lfo = ctx.createOscillator(); const lfoG = ctx.createGain();
+    lfo.frequency.value = 0.07; lfoG.gain.value = 220; lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
+    const pad = ctx.createGain(); pad.gain.value = 0.045;
+    lp.connect(pad); pad.connect(master);
+    [110, 130.81, 164.81, 220.4].forEach((f, i) => {
+      const o = ctx.createOscillator(); o.type = i % 2 ? 'sawtooth' : 'triangle';
+      o.frequency.value = f; o.detune.value = (i - 1.5) * 6; o.connect(lp); o.start();
+    });
+    // cutie muzicală: note rare din La minor
+    const notes = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    (function box() {
+      if (!ambient) return;
+      const t0 = ctx.currentTime;
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.035, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2);
+      o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 2.4);
+      setTimeout(box, rnd(1400, 4200));
+    })();
+    ambient = { master };
+    // atenuare când vorbește Vlad sau omul de la microfon
+    setInterval(() => {
+      const busy = speakingId || (Date.now() - micAt < 500 && micTalking);
+      master.gain.setTargetAtTime(busy ? 0.35 : 0.9, ctx.currentTime, 0.4);
+    }, 250);
+  }
+  // în OBS / LIVE Studio sunetul pornește fără click
+  setTimeout(() => { ensureAudio(); if (audioCtx?.state === 'running') startAmbient(); }, 1500);
 
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

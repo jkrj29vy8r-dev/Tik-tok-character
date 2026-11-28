@@ -26,6 +26,11 @@ const START_ENERGY = 60;
 const SIG_REPEAT_MS = 4000; // aceeași semnătură nu se repetă vocal mai des (efectul vizual da)
 const EXPLAIN_EVERY_MS = 4 * 60_000;
 const THRONE_MIN_COINS = 5;
+const GREET_EVERY_MS = 9000; // cel mult un salut vocal la 9 s (altfel ar vorbi doar asta)
+const LIKE_BURST = 300; // la fiecare 300 de like-uri: o reacție scurtă
+const LIKE_BURST_EVERY_MS = 20_000;
+const VIEWER_MILESTONES = [10, 25, 50, 100, 200, 500, 1000];
+const OPERATOR_HOLD_MS = 1500; // după ce taci la microfon, Vlad mai așteaptă puțin
 
 export class Director extends EventEmitter {
   constructor({ memory, voices, config, log = console, now = () => Date.now() }) {
@@ -61,6 +66,12 @@ export class Director extends EventEmitter {
     this.lastExplainAt = this.now();
     this.throne = null; // { userId, name, coins }
     this.form = null; // { type, until } — liliac / forma finală
+    this.lastGreetAt = 0;
+    this.likeCounter = 0;
+    this.lastLikeBurstAt = 0;
+    this.viewerMilestone = 0;
+    this.idleTurn = 0;
+    this.operatorUntil = 0; // modul VTuber: cât timp vorbește omul la microfon
     this.castleIndex = castleFor(memory.castle.totalCoins).index;
     this._id = 0;
     this._lastBroadcast = 0;
@@ -79,6 +90,7 @@ export class Director extends EventEmitter {
 
   stop() {
     clearInterval(this.timer);
+    clearTimeout(this._pumpRetry);
     clearTimeout(this.smallGiftTimer);
     this.memory.castle.energy = this.energy;
     this.memory.flush();
@@ -99,7 +111,7 @@ export class Director extends EventEmitter {
         case 'follow': return this.onSocial('follow', ev);
         case 'share': return this.onSocial('share', ev);
         case 'join': return this.onJoin(ev);
-        case 'viewers': this.viewerCount = ev.count; return undefined;
+        case 'viewers': return this.onViewers(ev.count);
         case 'battleStart': return this.onBattleStart(ev);
         case 'battleScore': return this.onBattleScore(ev);
         case 'battleEnd': return this.onBattleEnd(ev);
@@ -160,6 +172,7 @@ export class Director extends EventEmitter {
       this.battle.contributors[ev.user.userId] = (this.battle.contributors[ev.user.userId] || 0) + coins;
     }
     const sig = giftSignature(ev.giftName);
+    this.emit('log', { at: this.now(), kind: 'memory', text: `🎁 ${name}: ${ev.count}× ${ev.giftName} (${coins} monede)${sig ? '' : ' — fără reacție-semnătură'}` });
     this.emit('overlay', { kind: 'alert', tier: tierFor(coins), name, gift: ev.giftName, count: ev.count, coins, image: ev.giftImage });
     // Efectul vizual + sonor vine INSTANT, indiferent de coada de replici.
     this.emit('overlay', { kind: 'fx', fx: sig?.fx || tierFx(coins), count: ev.count });
@@ -251,6 +264,13 @@ export class Director extends EventEmitter {
 
   onLike({ user, count, total }) {
     this.addEnergy(count * ENERGY.perLike);
+    this.likeCounter += count;
+    if (this.likeCounter >= LIKE_BURST && this.now() - this.lastLikeBurstAt > LIKE_BURST_EVERY_MS && this.mood !== 'sleeping') {
+      this.likeCounter = 0;
+      this.lastLikeBurstAt = this.now();
+      this.sayCat('likes_burst', { priority: P.SOCIAL });
+      this.emit('overlay', { kind: 'fx', fx: 'heart', count: 3 });
+    }
     this.addWake(count * ENERGY.wakePerLike, user ? speakableName(user.nickname, user.uniqueId) : null);
     if (this.mood !== 'sleeping' && total && Math.floor(total / LIKE_MILESTONE) > this.lastLikeMilestone) {
       this.lastLikeMilestone = Math.floor(total / LIKE_MILESTONE);
@@ -275,13 +295,47 @@ export class Director extends EventEmitter {
     // Oricine intră apare pe ecran (overlay-ul le dozează); cei fideli primesc și salut vocal.
     this.emit('overlay', { kind: 'join', name: speakableName(v.nickname, v.uniqueId), rank: rankFor(v.coins), returning: v.visits > 1 });
     if (this.greeted.has(v.userId)) return;
-    // Salutăm doar oamenii care contează pentru castel: ranguri sau obișnuiți.
+    const name = speakableName(v.nickname, v.uniqueId);
+    // Cei fideli: salut special, mereu.
     if (v.coins >= 100 || v.visits >= 5) {
       this.greeted.add(v.userId);
-      const name = speakableName(v.nickname, v.uniqueId);
       this.sayCat('welcome_back', { priority: P.SOCIAL, to: `${rankFor(v.coins)} ${name}` });
       if (v.notes?.length) this.emit('log', { at: this.now(), kind: 'memory', text: `🧠 ${name} s-a întors — ține minte: ${v.notes.join(' · ')}` });
+      return;
     }
+    // Ceilalți: salut vocal scurt, dozat (numele apare pe ecran), dacă Vlad nu e prins cu altceva.
+    if (this.mood !== 'sleeping' && this.now() - this.lastGreetAt > GREET_EVERY_MS && this.queue.length < 2) {
+      this.lastGreetAt = this.now();
+      this.greeted.add(v.userId);
+      this.sayCat('greet_join', { priority: P.SOCIAL, to: name });
+    }
+  }
+
+  onViewers(count) {
+    this.viewerCount = count;
+    const reached = VIEWER_MILESTONES.filter((m) => count >= m).pop() || 0;
+    if (reached > this.viewerMilestone) {
+      const first = this.viewerMilestone === 0 && reached <= 10;
+      this.viewerMilestone = reached;
+      if (!first && this.mood !== 'sleeping') this.sayCat('viewers_up', { priority: P.SOCIAL, to: `${reached}+ în castel` });
+    }
+  }
+
+  /** Modul VTuber: omul vorbește la microfon → Vlad tace și îl lasă pe el. */
+  operatorTalking(on) {
+    if (on) {
+      const wasTalking = this.operatorUntil > this.now();
+      this.operatorUntil = this.now() + OPERATOR_HOLD_MS;
+      this.lastSpokeAt = this.now();
+      if (!wasTalking && this.speaking) {
+        this.emit('overlay', { kind: 'stop' });
+        this.speechDone(this.speaking.id);
+      }
+    }
+  }
+
+  get operatorActive() {
+    return this.operatorUntil > this.now();
   }
 
   // ── Battle ──────────────────────────────────────────────────────────────
@@ -380,7 +434,8 @@ export class Director extends EventEmitter {
         this.lastExplainAt = now;
         this.sayCat('explain', { priority: P.IDLE });
       } else if (!this.pendingChat.length && now - this.lastSpokeAt > this.config.idleAfterSec * 1000) {
-        this.sayCat('idle', { priority: P.IDLE });
+        this.idleTurn += 1;
+        this.sayCat(this.idleTurn % 2 ? 'chat_prompt' : 'idle', { priority: P.IDLE });
       }
     }
 
@@ -390,7 +445,7 @@ export class Director extends EventEmitter {
   }
 
   idleForSpeech() {
-    return !this.speaking && this.queue.length === 0;
+    return !this.speaking && this.queue.length === 0 && !this.operatorActive;
   }
 
   // Alege cel mai interesant mesaj din chat și răspunde la el.
@@ -399,6 +454,10 @@ export class Director extends EventEmitter {
     const batch = this.pendingChat.splice(0);
     const best = batch.sort((a, b) => b.weight - a.weight)[0];
     if (!best) return;
+    if (batch.length >= 6 && Math.random() < 0.35) {
+      this.sayCat('chat_busy', { priority: P.CHAT });
+      return;
+    }
     // Mesajele fără nimic special primesc răspuns doar uneori, ca să nu sune robotic.
     if (best.category === 'chat_generic' && best.weight < 2 && Math.random() < 0.6) return;
     this.sayCat(best.category, { priority: P.CHAT, to: best.name, quote: best.text });
@@ -444,6 +503,11 @@ export class Director extends EventEmitter {
 
   pump() {
     if (this.speaking || !this.queue.length) return;
+    if (this.operatorActive) {
+      clearTimeout(this._pumpRetry);
+      this._pumpRetry = setTimeout(() => this.pump(), 400);
+      return;
+    }
     const item = this.queue.shift();
     const words = item.text.split(/\s+/).length;
     // Vocea lui Vlad e lentă și teatrală; overlay-ul confirmă oricum finalul.

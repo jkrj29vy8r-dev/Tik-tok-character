@@ -99,8 +99,17 @@ export const GIFT_SIGNATURES = {
   universe: { line: 'sig_universe', fx: 'final_form', formSec: 40 },
 };
 
+// Nume în română (dacă TikTok le trimite localizate) → numele englezesc.
+const GIFT_ALIASES = {
+  trandafir: 'rose', 'inimă cu degete': 'finger heart', 'inima cu degete': 'finger heart',
+  gogoașă: 'doughnut', gogoasa: 'doughnut', parfum: 'perfume', 'mâini inimă': 'hand hearts',
+  'pistol cu bani': 'money gun', galaxie: 'galaxy', leu: 'lion', univers: 'universe',
+  'cornet de înghețată': 'ice cream cone', 'înghețată': 'ice cream cone',
+};
+
 export function giftSignature(giftName) {
-  return GIFT_SIGNATURES[String(giftName || '').trim().toLowerCase()] || null;
+  const n = String(giftName || '').trim().toLowerCase();
+  return GIFT_SIGNATURES[n] || GIFT_SIGNATURES[GIFT_ALIASES[n]] || null;
 }
 
 // Efect pentru gifturile fără semnătură, după valoare.

@@ -12,8 +12,8 @@ export const config = {
   host: process.env.HOST || '127.0.0.1',
   controlPassword: process.env.CONTROL_PASSWORD || '',
 
-  chatIntervalSec: num(process.env.CHAT_INTERVAL_SEC, 8),
-  idleAfterSec: num(process.env.IDLE_AFTER_SEC, 45),
+  chatIntervalSec: num(process.env.CHAT_INTERVAL_SEC, 4),
+  idleAfterSec: num(process.env.IDLE_AFTER_SEC, 10),
 
   dataDir: process.env.DATA_DIR || DATA_DIR,
 };

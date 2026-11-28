@@ -13,6 +13,7 @@
     ['Money Gun', 500, '💸'], ['Galaxy', 1000, '🌌'], ['Lion', 29999, '🦁'], ['Universe', 34999, '🪐'],
   ];
 
+  fetch('/api/version').then((r) => r.json()).then((v) => { $('ver').textContent = `v${v.version}`; }).catch(() => {});
   $('user').innerHTML = USERS.map((u, i) => `<option value="${i}">${u.nickname}</option>`).join('');
   const user = () => USERS[Number($('user').value)];
   $('gifts').innerHTML = GIFTS.map(([n, c, i]) => `<button data-gift="${n}" data-coins="${c}">${i} ${n} <small>(${c})</small></button>`).join('');
@@ -125,5 +126,44 @@
   $('bUs').onclick = () => { battle.my += 300; event({ type: 'battleScore', myScore: battle.my, theirScore: battle.their }); };
   $('bThem').onclick = () => { battle.their += 300; event({ type: 'battleScore', myScore: battle.my, theirScore: battle.their }); };
   $('bEnd').onclick = () => event({ type: 'battleEnd', myScore: battle.my, theirScore: battle.their });
+  // ── Modul VTuber: microfonul tău mișcă gura lui Vlad ──
+  let mic = null;
+  $('micBtn').onclick = async () => {
+    if (mic) {
+      mic.stop();
+      mic = null;
+      $('micBtn').textContent = '🎙️ Pornește microfonul';
+      setChip($('micState'), false, 'oprit');
+      send({ type: 'mic', level: 0, talking: false });
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const an = ctx.createAnalyser();
+      an.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize);
+      let talkUntil = 0;
+      const timer = setInterval(() => {
+        an.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length);
+        const sens = Number($('micSens').value) / 100; // mai mare = mai sensibil
+        const level = Math.min(1, rms * (4 + sens * 26));
+        if (level > 0.18) talkUntil = Date.now() + 350;
+        const talking = Date.now() < talkUntil;
+        $('micLevel').style.width = `${Math.round(level * 100)}%`;
+        setChip($('micState'), talking, talking ? 'vorbești' : 'ascult');
+        send({ type: 'mic', level: talking ? level : 0, talking });
+      }, 60);
+      mic = { stop: () => { clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); ctx.close(); } };
+      $('micBtn').textContent = '⏹ Oprește microfonul';
+    } catch (err) {
+      alert(`Nu pot porni microfonul: ${err.message}. Dă voie la microfon în browser.`);
+    }
+  };
+
   $('simToggle').onchange = (e) => send({ type: 'sim', on: e.target.checked });
 })();

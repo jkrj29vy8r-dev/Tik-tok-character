@@ -7,7 +7,7 @@ Un vampir transilvănean de 595 de ani, „uploadat” într-un server, care fac
 - are o bară de energie: adoarme în sicriu când ajunge la zero și se trezește din gifturi;
 - are un castel care crește odată cu comunitatea.
 
-**Totul e logică din cod: nu folosește AI plătit.** Vocea lui Vlad e pre-generată o singură dată pe **Higgsfield** (195 de replici, ~67 de credite), deci pe live nu costă nimic.
+**Totul e logică din cod: nu folosește AI plătit.** Vocea lui Vlad e pre-generată o singură dată pe **Higgsfield** (265 de replici, ~102 credite), deci pe live nu costă nimic.
 
 **Ce îl face să aducă bani:**
 - **reacții-semnătură** instant pentru fiecare gift, cu efecte și sunete;
@@ -81,6 +81,15 @@ TikTok LIVE ──► sources/tiktok.js ──► director.js ──► lines.js
 > Citește secțiunea **Riscuri** din [CHARACTER.md](CHARACTER.md#7-riscuri-ce-trebuie-să-știi), mai ales partea despre regulile TikTok pentru live-uri automatizate. Fii prezent la live.
 
 ---
+
+## 🎙️ Modul VTuber (recomandat: TikTok vrea un om real pe live)
+
+TikTok poate restricționa live-urile care par complet automate („nu e destul de entertaining”). Cea mai bună protecție e **să fii tu vocea lui Vlad**, cel puțin din când în când:
+1. În panou (`/control`) apasă **🎙️ Pornește microfonul** și dă voie browserului să-l folosească.
+2. Vorbește în microfon: **gura lui Vlad se mișcă după vocea ta**, iar replicile lui automate **se opresc** cât vorbești și revin când taci.
+3. Vocea ta intră în live prin microfonul din LIVE Studio. Ideal e să vorbești în personaj, cu o voce gravă și teatrală, sau cu un efect de voce.
+
+Între intervențiile tale, Vlad rămâne viu singur: salută vocal pe cine intră, reacționează la like-uri, pune întrebări chatului, spune povești, se uită prin cameră și are mimică. Pe fundal pâlpâie lumânări, trec lilieci și cântă o muzică ambientală în surdină.
 
 ## Vocea (Higgsfield)
 
