@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { DATA_DIR } from './paths.js';
 
 const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 
@@ -14,5 +15,5 @@ export const config = {
   chatIntervalSec: num(process.env.CHAT_INTERVAL_SEC, 8),
   idleAfterSec: num(process.env.IDLE_AFTER_SEC, 45),
 
-  dataDir: process.env.DATA_DIR || new URL('../data/', import.meta.url).pathname,
+  dataDir: process.env.DATA_DIR || DATA_DIR,
 };

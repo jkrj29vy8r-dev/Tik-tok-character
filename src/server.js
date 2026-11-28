@@ -4,11 +4,12 @@ import path from 'node:path';
 import express from 'express';
 import { WebSocketServer } from 'ws';
 import { LINES } from './lines.js';
+import { PUBLIC_DIR } from './paths.js';
 
 
 export function startServer({ config, director, voices, onControlEvent, onSimToggle, log = console }) {
   const app = express();
-  const pub = path.join(new URL('..', import.meta.url).pathname, 'public');
+  const pub = PUBLIC_DIR;
   app.use(express.static(pub));
   app.get('/', (_req, res) => res.redirect('/control.html'));
   app.get('/overlay', (_req, res) => res.sendFile(path.join(pub, 'overlay.html')));
@@ -66,6 +67,17 @@ export function startServer({ config, director, voices, onControlEvent, onSimTog
       return undefined;
     });
   });
+
+  const onListenError = (err) => {
+    if (err.code === 'EADDRINUSE') {
+      log.error(`[server] Portul ${config.port} e deja folosit. Probabil Vlad rulează deja într-o altă fereastră neagră: închide-o și pornește din nou (sau schimbă PORT în .env).`);
+    } else {
+      log.error(`[server] ${err.message}`);
+    }
+    process.exit(1);
+  };
+  server.on('error', onListenError);
+  wss.on('error', onListenError); // ws retrimite erorile serverului; fără asta s-ar pierde
 
   server.listen(config.port, config.host, () => {
     const base = `http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`;

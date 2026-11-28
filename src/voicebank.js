@@ -3,10 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINE_BY_ID } from './lines.js';
+import { MANIFEST_FILE, VOICE_DIR } from './paths.js';
 
-const ROOT = new URL('..', import.meta.url).pathname;
-export const MANIFEST_FILE = path.join(ROOT, 'voice', 'manifest.json');
-export const VOICE_DIR = path.join(ROOT, 'public', 'voice');
+export { MANIFEST_FILE, VOICE_DIR };
 const EXTS = ['.mp3', '.wav', '.ogg'];
 
 export function readManifest() {

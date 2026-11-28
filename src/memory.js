@@ -105,7 +105,14 @@ function readJson(file, fallback) {
 }
 
 function writeJson(file, data) {
+  const json = JSON.stringify(data, null, 2);
   const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  fs.renameSync(tmp, file);
+  try {
+    fs.writeFileSync(tmp, json);
+    fs.renameSync(tmp, file);
+  } catch {
+    // Pe Windows, antivirusul poate bloca redenumirea: scriem direct.
+    fs.writeFileSync(file, json);
+    try { fs.rmSync(tmp, { force: true }); } catch { /* ignorăm */ }
+  }
 }

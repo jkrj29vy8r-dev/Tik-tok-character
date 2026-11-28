@@ -13,6 +13,9 @@ VLAD.EXE - cum il pornesti
    - in OBS: Sursa noua -> Browser -> http://localhost:3000/overlay , 1080 x 1920,
      bifeaza "Control audio via OBS"
 
+Daca browserul zice "localhost refused to connect": asteapta cateva secunde si da Refresh (F5).
+Daca tot nu merge, fa o poza la fereastra neagra si trimite-o.
+
 Oprire: inchide fereastra neagra (sau Ctrl + C).
 
 Detalii complete: README.md si CHARACTER.md

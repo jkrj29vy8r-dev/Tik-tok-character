@@ -5,7 +5,6 @@ import { VoiceBank } from './voicebank.js';
 import { Director } from './director.js';
 import { startServer } from './server.js';
 import { startSimulator } from './sources/simulator.js';
-import { startTikTok } from './sources/tiktok.js';
 
 const log = {
   info: (...a) => console.log(time(), ...a),
@@ -15,6 +14,9 @@ const log = {
 function time() {
   return new Date().toLocaleTimeString('ro-RO');
 }
+
+process.on('uncaughtException', (err) => log.error(`[eroare] ${err.stack || err.message}`));
+process.on('unhandledRejection', (err) => log.error(`[eroare] ${err?.stack || err}`));
 
 const simMode = process.argv.includes('--sim') || !config.tiktokUsername;
 
@@ -45,6 +47,8 @@ if (simMode) {
   log.info(config.tiktokUsername ? '[mod] SIMULATOR (--sim)' : '[mod] SIMULATOR — nu e setat TIKTOK_USERNAME în .env');
   setSim(true);
 } else {
+  // Biblioteca TikTok se încarcă doar pe live (simulatorul merge și fără ea).
+  const { startTikTok } = await import('./sources/tiktok.js');
   tiktok = startTikTok({ username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, onEvent: (e) => director.handle(e), log });
 }
 
