@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Castel — Panou de control</title>
+<style>
+  :root {
+    --bg: #110b17; --panel: #1b1324; --line: #34263f; --ink: #f3eef6; --muted: #a596b3;
+    --gold: #e3b456; --blood: #e0193a; --ok: #3ccf8e; --blue: #3a7bff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { --bg: #f6f2f8; --panel: #fff; --line: #e3d9ea; --ink: #1c1323; --muted: #6e5f7c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 Inter, system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0 auto 0 0; letter-spacing: .3px; }
+  .chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); }
+  .chip.on { border-color: var(--ok); color: var(--ok); }
+  .chip.off { border-color: var(--blood); color: var(--blood); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .preview { order: -1; } }
+  .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row + .row { margin-top: 8px; }
+  button { font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--gold); }
+  button.primary { background: var(--gold); color: #1a0f05; border-color: var(--gold); }
+  button.danger { border-color: var(--blood); color: var(--blood); }
+  button.us { border-color: var(--blood); } button.them { border-color: var(--blue); }
+  input, select, textarea { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-width: 0; }
+  input[type=text], textarea { flex: 1 1 200px; }
+  input[type=range] { flex: 1; }
+  .stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .stat div { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 18px; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .log { max-height: 340px; overflow: auto; display: grid; gap: 6px; font-size: 14px; }
+  .log div { padding: 6px 8px; border-radius: 8px; background: var(--bg); }
+  .log small { color: var(--muted); margin-right: 6px; }
+  .preview iframe { width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 12px; background: #000; }
+  .preview a { color: var(--gold); font-size: 13px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🦇 Castelul lui Vlad.exe — panou</h1>
+  <span id="cAi" class="chip">AI</span>
+  <span id="cVoice" class="chip">Voce</span>
+  <span id="cConn" class="chip off">deconectat</span>
+</header>
+<main>
+  <div class="col">
+    <section>
+      <h2>Stare</h2>
+      <div class="stat">
+        <div><b id="sEnergy">–</b><span>energie</span></div>
+        <div><b id="sMood">–</b><span>dispoziție</span></div>
+        <div><b id="sCastle">–</b><span>castel</span></div>
+        <div><b id="sViewers">–</b><span>spectatori</span></div>
+        <div><b id="sQueue">–</b><span>în coadă</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Operator (tu)</h2>
+      <div class="row"><input id="sayText" type="text" placeholder="Vlad spune exact asta (fără AI)…"><button class="primary" id="sayBtn">Spune</button></div>
+      <div class="row"><input id="noteText" type="text" placeholder="Instrucțiune pentru următoarea replică AI (ex: „salut-o pe Maria, e ziua ei”)"><button id="noteBtn">Trimite notă</button></div>
+      <div class="row">
+        <button id="skipBtn">⏭ Sari replica</button>
+        <button id="clearBtn">🧹 Golește coada</button>
+        <button id="muteBtn" class="danger">🔇 Mut</button>
+        <button id="endPun">Încheie pedeapsa</button>
+      </div>
+      <div class="row"><span>Energie</span><input id="energy" type="range" min="0" max="100" step="1"><button id="energyBtn">Setează</button></div>
+    </section>
+
+    <section>
+      <h2>Test: evenimente false</h2>
+      <div class="row">
+        <select id="user"></select>
+        <label><input id="simToggle" type="checkbox"> simulator automat</label>
+      </div>
+      <div class="row" id="gifts"></div>
+      <div class="row"><input id="chatText" type="text" placeholder="Mesaj în chat ca spectatorul ales…"><button id="chatBtn">Trimite în chat</button></div>
+      <div class="row">
+        <button data-ev="follow">🦇 Follow</button><button data-ev="share">📜 Share</button><button data-ev="join">🚪 Intră</button><button id="likeBtn">❤️ +500 like</button>
+      </div>
+      <div class="row">
+        <button id="bStart">⚔️ Start battle</button>
+        <button class="us" id="bUs">+300 noi</button>
+        <button class="them" id="bThem">+300 ei</button>
+        <button id="bEnd">🏁 Final</button>
+      </div>
+      <p class="hint">În modul live (cu TIKTOK_USERNAME), evenimentele reale vin direct de pe TikTok; butoanele de aici rămân utile pentru teste.</p>
+    </section>
+
+    <section>
+      <h2>Ce a spus Vlad</h2>
+      <div id="log" class="log"></div>
+    </section>
+  </div>
+
+  <div class="col preview">
+    <section>
+      <h2>Previzualizare (fără sunet)</h2>
+      <iframe src="/overlay?preview" title="Overlay"></iframe>
+      <p class="hint">Pentru OBS / TikTok LIVE Studio folosește <a href="/overlay" target="_blank">/overlay</a> (cu sunet) sau <a href="/overlay?transparent" target="_blank">/overlay?transparent</a>.</p>
+    </section>
+  </div>
+</main>
+<script src="control.js"></script>
+</body>
+</html>

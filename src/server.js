@@ -1,0 +1,68 @@
+// Server local: overlay-ul (pentru OBS / TikTok LIVE Studio) + panoul de control + WebSocket.
+import http from 'node:http';
+import path from 'node:path';
+import express from 'express';
+import { WebSocketServer } from 'ws';
+
+export function startServer({ config, director, onControlEvent, onSimToggle, log = console }) {
+  const app = express();
+  const pub = path.join(new URL('..', import.meta.url).pathname, 'public');
+  app.use(express.static(pub));
+  app.get('/', (_req, res) => res.redirect('/control.html'));
+  app.get('/overlay', (_req, res) => res.sendFile(path.join(pub, 'overlay.html')));
+  app.get('/control', (_req, res) => res.sendFile(path.join(pub, 'control.html')));
+
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ server, path: '/ws' });
+  const logs = [];
+  let lastState = null;
+
+  const send = (ws, msg) => ws.readyState === 1 && ws.send(JSON.stringify(msg));
+  const broadcast = (msg, role) => {
+    for (const ws of wss.clients) if (!role || ws.role === role) send(ws, msg);
+  };
+
+  director.on('overlay', (msg) => {
+    if (msg.kind === 'state') lastState = msg;
+    broadcast(msg);
+  });
+  director.on('log', (entry) => {
+    logs.push(entry);
+    if (logs.length > 100) logs.shift();
+    broadcast({ kind: 'log', entry }, 'control');
+  });
+
+  wss.on('connection', (ws, req) => {
+    const url = new URL(req.url, 'http://localhost');
+    const role = url.searchParams.get('role') === 'control' ? 'control' : 'overlay';
+    if (role === 'control' && config.controlPassword && url.searchParams.get('key') !== config.controlPassword) {
+      send(ws, { kind: 'auth', ok: false });
+      ws.close();
+      return;
+    }
+    ws.role = role;
+    if (role === 'control') {
+      send(ws, { kind: 'auth', ok: true });
+      send(ws, { kind: 'logs', entries: logs });
+    }
+    if (lastState) send(ws, lastState);
+
+    ws.on('message', (raw) => {
+      let msg;
+      try { msg = JSON.parse(raw); } catch { return; }
+      if (msg.type === 'done') return director.speechDone(msg.id);
+      if (ws.role !== 'control') return undefined; // overlay-ul nu poate trimite comenzi
+      if (msg.type === 'event' && msg.event) return onControlEvent(msg.event);
+      if (msg.type === 'operator') return director.operator(msg);
+      if (msg.type === 'sim') return onSimToggle(Boolean(msg.on));
+      return undefined;
+    });
+  });
+
+  server.listen(config.port, config.host, () => {
+    const base = `http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`;
+    log.info(`[server] Overlay (OBS):     ${base}/overlay`);
+    log.info(`[server] Panou de control:  ${base}/control`);
+  });
+  return server;
+}

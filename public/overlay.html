@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vlad.exe — Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<!-- Scena e gândită la 1080×1920 (vertical TikTok) și se scalează automat. -->
+<div id="stage" class="mood-normal">
+  <div class="sky"><div class="moon"></div><div class="stars"></div></div>
+  <svg class="castle-bg" viewBox="0 0 1080 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 700V430h60v-50h30v50h50V300h30v-40h20v40h30v130h80V350l40-60 40 60v80h70V240l50-80 50 80v190h70V360l40-60 40 60v70h80V280h30v-40h20v40h30v150h50v-50h30v50h60v270z"/>
+    <g class="windows"><rect x="180" y="340" width="14" height="24" rx="7"/><rect x="475" y="270" width="16" height="28" rx="8"/><rect x="520" y="330" width="16" height="28" rx="8"/><rect x="880" y="320" width="14" height="24" rx="7"/></g>
+  </svg>
+
+  <!-- Bara de sus: castel + energie -->
+  <header class="hud">
+    <div class="bar castle">
+      <div class="bar-label"><span class="ico">🏰</span><b id="castleName">Cripta</b><span id="castleNext" class="muted"></span></div>
+      <div class="track"><div id="castleFill" class="fill"></div></div>
+    </div>
+    <div class="bar energy">
+      <div class="bar-label"><span class="ico">🩸</span><b>Sânge digital</b><span id="energyPct">60%</span><span id="moodLabel" class="pill">Normal</span></div>
+      <div class="track"><div id="energyFill" class="fill"></div></div>
+    </div>
+  </header>
+
+  <!-- Battle -->
+  <section id="battle" class="battle hidden">
+    <div class="battle-title">⚔️ RĂZBOI ÎNTRE CASTELE <span id="battleTimer"></span></div>
+    <div class="battle-bar">
+      <div id="battleUs" class="side us"><span>CASTELUL LUI VLAD</span><b id="scoreUs">0</b></div>
+      <div id="battleThem" class="side them"><b id="scoreThem">0</b><span id="oppName">VECINUL</span></div>
+    </div>
+  </section>
+
+  <div id="punishment" class="punishment hidden"></div>
+
+  <!-- Vlad -->
+  <div id="vladWrap" class="vlad-wrap">
+    <svg id="vlad" class="vlad emo-neutral" viewBox="0 0 600 720" aria-label="Vlad.exe">
+      <defs>
+        <radialGradient id="skin" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#eef0f7"/><stop offset="1" stop-color="#b9bed3"/></radialGradient>
+        <linearGradient id="capeOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1424"/><stop offset="1" stop-color="#07050b"/></linearGradient>
+        <linearGradient id="capeIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3122e"/><stop offset="1" stop-color="#5b0716"/></linearGradient>
+        <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff6b7d"/><stop offset=".55" stop-color="#ff1e3c"/><stop offset="1" stop-color="#7a0014"/></radialGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+
+      <g class="body">
+        <!-- pelerina -->
+        <g class="cape">
+          <path class="cape-out" d="M40 720 C60 560 120 470 210 440 L300 470 L390 440 C480 470 540 560 560 720 Z" fill="url(#capeOut)"/>
+          <path class="collar-l" d="M210 440 C150 400 110 330 120 250 C170 300 220 340 262 420 Z" fill="url(#capeIn)"/>
+          <path class="collar-r" d="M390 440 C450 400 490 330 480 250 C430 300 380 340 338 420 Z" fill="url(#capeIn)"/>
+          <path d="M250 450 L300 520 L350 450 L330 720 L270 720 Z" fill="#f2f2f6"/>
+          <path d="M282 470 L300 500 L318 470 L310 540 L290 540Z" fill="#7a0b1f"/>
+          <!-- medalion: Ordinul Dragonului -->
+          <g class="medal" filter="url(#glow)"><circle cx="300" cy="575" r="26" fill="#d9a441"/><circle cx="300" cy="575" r="18" fill="#7a0b1f"/><path d="M290 568 q10 -12 20 0 q-6 4 -10 14 q-4 -10 -10 -14z" fill="#ffd27a"/></g>
+        </g>
+
+        <g class="head">
+          <!-- urechi -->
+          <path d="M150 260 L104 196 L178 232 Z" fill="url(#skin)"/>
+          <path d="M450 260 L496 196 L422 232 Z" fill="url(#skin)"/>
+          <!-- față -->
+          <path d="M300 92 C410 92 456 170 452 262 C448 352 392 420 300 438 C208 420 152 352 148 262 C144 170 190 92 300 92 Z" fill="url(#skin)"/>
+          <!-- circuite .exe -->
+          <g class="circuit" stroke="#42f5e3" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M402 300 h22 v22 h14"/><circle cx="440" cy="322" r="4" fill="#42f5e3"/>
+            <path d="M412 330 h10 v14"/><circle cx="422" cy="348" r="3" fill="#42f5e3"/>
+          </g>
+          <!-- păr cu vârf de văduvă -->
+          <path class="hair" d="M300 160 L262 112 C220 118 186 140 166 182 C158 150 168 110 200 82 C240 48 360 48 400 82 C432 110 442 150 434 182 C414 140 380 118 338 112 Z" fill="#0e0b14" stroke="#5b3f86" stroke-width="4" stroke-linejoin="round"/>
+          <path class="hair-shine" d="M214 96 C250 70 300 66 330 72" stroke="#8d6bc4" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+          <!-- sprâncene -->
+          <path class="brow brow-l" d="M196 222 L276 236" stroke="#0e0b14" stroke-width="14" stroke-linecap="round"/>
+          <path class="brow brow-r" d="M404 222 L324 236" stroke="#0e0b14" stroke-width="14" stroke-linecap="round"/>
+          <!-- ochi -->
+          <g class="eyes">
+            <g class="eye eye-l"><ellipse cx="236" cy="268" rx="34" ry="22" fill="#14070c"/><ellipse class="iris" cx="236" cy="268" rx="16" ry="16" fill="url(#eyeGlow)" filter="url(#glow)"/><circle cx="242" cy="262" r="4" fill="#fff"/></g>
+            <g class="eye eye-r"><ellipse cx="364" cy="268" rx="34" ry="22" fill="#14070c"/><ellipse class="iris" cx="364" cy="268" rx="16" ry="16" fill="url(#eyeGlow)" filter="url(#glow)"/><circle cx="370" cy="262" r="4" fill="#fff"/></g>
+            <g class="lids"><rect class="lid lid-l" x="198" y="242" width="76" height="52" rx="26" fill="#c3c8db"/><rect class="lid lid-r" x="326" y="242" width="76" height="52" rx="26" fill="#c3c8db"/></g>
+          </g>
+          <!-- nas -->
+          <path d="M300 280 L286 330 Q300 340 314 330 Z" fill="#a9aec4"/>
+          <!-- gură -->
+          <g class="mouth">
+            <path class="mouth-shape" d="M248 366 Q300 382 352 366 Q300 392 248 366 Z" fill="#3b0712"/>
+            <g class="mouth-open"><path d="M246 362 Q300 376 354 362 Q340 418 300 420 Q260 418 246 362 Z" fill="#2a040c"/><path d="M272 400 Q300 412 328 400 Q300 420 272 400Z" fill="#b3122e"/></g>
+            <path class="fang fang-l" d="M268 368 L276 392 L284 370 Z" fill="#fff"/>
+            <path class="fang fang-r" d="M316 370 L324 392 L332 368 Z" fill="#fff"/>
+          </g>
+          <!-- obraji -->
+          <ellipse class="blush" cx="204" cy="330" rx="22" ry="10" fill="#ff5c7a" opacity="0"/>
+          <ellipse class="blush" cx="396" cy="330" rx="22" ry="10" fill="#ff5c7a" opacity="0"/>
+          <!-- picătură de transpirație (usturoi/frică) -->
+          <path class="sweat" d="M446 210 q10 18 0 26 q-10 -8 0 -26z" fill="#7fd3ff" opacity="0"/>
+        </g>
+      </g>
+      <g class="zzz" opacity="0"><text x="440" y="120">Z</text><text x="480" y="80">z</text><text x="510" y="50">z</text></g>
+    </svg>
+  </div>
+
+  <!-- Subtitrare -->
+  <div id="subtitle" class="subtitle hidden"><div class="speaker">VLAD.EXE</div><div id="subText"></div></div>
+
+  <!-- Nobilii nopții -->
+  <aside id="top" class="top hidden"><h3>Nobilii nopții</h3><ol id="topList"></ol></aside>
+
+  <!-- Alerte de gift -->
+  <div id="alerts" class="alerts"></div>
+
+  <!-- Sicriu -->
+  <div id="coffin" class="coffin hidden">
+    <div class="coffin-box">⚰️</div>
+    <div class="coffin-text">Contele doarme în sicriu…</div>
+    <div class="coffin-sub">Trimite un gift ca să-l trezești</div>
+    <div class="track wake"><div id="wakeFill" class="fill"></div></div>
+  </div>
+
+  <!-- Nivel nou -->
+  <div id="levelUp" class="levelup hidden"><div class="lu-k">NIVEL NOU AL CASTELULUI</div><div id="luName" class="lu-name"></div><div id="luUnlock" class="lu-unlock"></div></div>
+
+  <button id="soundBtn" class="sound-btn hidden">🔊 Click pentru sunet</button>
+</div>
+<script src="overlay.js"></script>
+</body>
+</html>
