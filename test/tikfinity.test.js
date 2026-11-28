@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createParser } from '../src/sources/tikfinity.js';
 
 test('TikFinity: gift, chat, like, member, social sunt transformate corect', () => {
-  const p = createParser('smvx08');
+  const p = createParser('smvx07');
   const [g] = p({ event: 'gift', data: { userId: '7', uniqueId: 'ana_99', nickname: 'Ana', giftName: 'Rose', diamondCount: 1, repeatCount: 5, giftType: 1, repeatEnd: true } });
   assert.equal(g.type, 'gift'); assert.equal(g.giftName, 'Rose'); assert.equal(g.count, 5); assert.equal(g.coins, 5); assert.equal(g.streaking, false);
   assert.equal(g.user.nickname, 'Ana');
@@ -18,8 +18,8 @@ test('TikFinity: gift, chat, like, member, social sunt transformate corect', () 
 });
 
 test('TikFinity: battle start, scor și final', () => {
-  const p = createParser('smvx08');
-  const [b] = p({ event: 'linkMicBattle', data: { battleUsers: [{ userId: '1', uniqueId: 'altcineva', nickname: 'Rivalul' }, { userId: '2', uniqueId: 'smvx08', nickname: 'Eu' }] } });
+  const p = createParser('smvx07');
+  const [b] = p({ event: 'linkMicBattle', data: { battleUsers: [{ userId: '1', uniqueId: 'altcineva', nickname: 'Rivalul' }, { userId: '2', uniqueId: 'smvx07', nickname: 'Eu' }] } });
   assert.equal(b.type, 'battleStart'); assert.equal(b.opponent, 'Rivalul');
   const [sc] = p({ event: 'linkMicArmies', data: { battleStatus: 1, battleArmies: [{ hostUserId: '2', points: 300 }, { hostUserId: '1', points: 100 }] } });
   assert.deepEqual([sc.myScore, sc.theirScore], [300, 100]);
