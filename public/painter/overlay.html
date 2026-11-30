@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meowcasso — Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Permanent+Marker&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<!-- Scena e gândită la 1080×1920 (vertical TikTok) și se scalează automat. Zona de jos (chatul TikTok) e lăsată liberă. -->
+<div id="stage">
+  <div class="room">
+    <div class="wallpaper"></div>
+    <div class="floor"></div>
+    <div class="lamp"></div>
+  </div>
+
+  <!-- Sus: nume + contoare + găleata de tap-tap -->
+  <header class="hud">
+    <div class="logo">
+      <span class="logo-main">MEOWCASSO</span>
+      <span class="logo-sub">LIVE PORTRAIT STUDIO <span class="ai-tag">🤖 AI-animated</span></span>
+    </div>
+    <div class="hud-right">
+      <div class="painted">🖼️ <b id="paintedToday">0</b> painted today</div>
+      <div class="bucket">
+        <span class="bucket-ico">🪣</span>
+        <div class="bucket-track"><div id="bucketFill" class="bucket-fill"></div></div>
+        <span class="bucket-txt"><b id="bucketTxt">0</b> TAP TAP → SPLASH</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Wall of Fame: ultimele portrete -->
+  <section class="wall">
+    <div class="wall-title">★ WALL OF FAME ★</div>
+    <div id="wallFrames" class="wall-frames"></div>
+  </section>
+
+  <!-- Meniul -->
+  <section id="menu" class="menu">
+    <div class="pill"><span class="mi">🌹</span><b id="mSketch">1🪙</b> Sketch</div>
+    <div class="pill"><span class="mi">💎</span><b id="mTag">10🪙</b> Graffiti</div>
+    <div class="pill gold"><span class="mi">👑</span><b id="mPortrait">100🪙</b> Your portrait</div>
+    <div class="pill rainbow"><span class="mi">🌈</span><b id="mLegend">1000🪙</b> Legend</div>
+  </section>
+
+  <!-- Șevaletul -->
+  <div id="sitter" class="sitter hidden"><span class="sitter-lbl">NOW PAINTING</span><img id="sitterImg" alt=""><b id="sitterName"></b></div>
+  <div id="toasts" class="toasts"></div>
+  <div id="easel" class="easel">
+    <div class="leg l"></div><div class="leg r"></div><div class="leg b"></div>
+    <div class="ledge"></div>
+    <div id="board" class="board mode-idle">
+      <div id="paper" class="paper">
+        <canvas id="art" width="720" height="720"></canvas>
+        <svg id="doodle" viewBox="0 0 600 600" aria-hidden="true"></svg>
+        <div id="plate" class="plate hidden"></div>
+        <div id="brush" class="brush-cursor hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meowcasso -->
+  <div id="catWrap" class="cat-wrap">
+    <svg id="cat" class="cat" viewBox="0 0 460 560" aria-label="Meowcasso">
+      <defs>
+        <radialGradient id="fur" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffb04a"/><stop offset="1" stop-color="#e9781c"/></radialGradient>
+        <radialGradient id="cream" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f6e2c3"/></radialGradient>
+        <radialGradient id="irisG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8dffb8"/><stop offset=".6" stop-color="#21b763"/><stop offset="1" stop-color="#0b6a39"/></radialGradient>
+        <linearGradient id="beretG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset="1" stop-color="#b3172a"/></linearGradient>
+        <linearGradient id="smockG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa7ff"/><stop offset="1" stop-color="#3f6fe0"/></linearGradient>
+      </defs>
+
+      <g class="tail"><path d="M330 470 C 410 470 440 400 420 330 C 410 290 380 280 372 300" fill="none" stroke="#e9781c" stroke-width="34" stroke-linecap="round"/>
+        <path d="M330 470 C 410 470 440 400 420 330 C 410 290 380 280 372 300" fill="none" stroke="#c45d10" stroke-width="34" stroke-linecap="butt" stroke-dasharray="10 34" opacity=".55"/></g>
+
+      <g class="body">
+        <ellipse cx="230" cy="455" rx="135" ry="118" fill="url(#fur)"/>
+        <path d="M128 392 Q230 356 332 392 L352 560 L108 560 Z" fill="url(#smockG)"/>
+        <path d="M200 380 L230 420 L260 380" fill="none" stroke="#2c4fb0" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="175" cy="470" r="13" fill="#ff4d5e"/><circle cx="190" cy="486" r="6" fill="#ff4d5e"/>
+        <circle cx="285" cy="500" r="15" fill="#ffd21f"/><circle cx="268" cy="520" r="7" fill="#ffd21f"/>
+        <circle cx="240" cy="455" r="9" fill="#2fd36a"/><circle cx="300" cy="440" r="6" fill="#ff5fb7"/>
+        <ellipse cx="160" cy="548" rx="44" ry="22" fill="url(#fur)"/><ellipse cx="300" cy="548" rx="44" ry="22" fill="url(#fur)"/>
+        <path d="M146 540 v12 M162 538 v14 M178 540 v12 M286 540 v12 M302 538 v14 M318 540 v12" stroke="#c45d10" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <!-- brațul cu paleta -->
+      <g class="arm-l">
+        <path d="M150 405 C 110 430 95 460 100 490" fill="none" stroke="#e9781c" stroke-width="40" stroke-linecap="round"/>
+        <g class="palette">
+          <path d="M20 470 C 20 425 90 410 140 430 C 175 445 170 480 140 482 C 120 484 122 505 140 512 C 160 522 130 545 85 540 C 40 535 20 510 20 470 Z" fill="#e8c18a" stroke="#a7783f" stroke-width="4"/>
+          <circle cx="55" cy="460" r="11" fill="#ff3b4e"/><circle cx="88" cy="446" r="11" fill="#ffd21f"/><circle cx="120" cy="450" r="10" fill="#2f7bff"/>
+          <circle cx="50" cy="500" r="11" fill="#2fd36a"/><circle cx="85" cy="515" r="10" fill="#9b4dff"/><circle id="paletteMix" cx="100" cy="485" r="9" fill="#ff5fb7"/>
+        </g>
+        <circle cx="104" cy="492" r="22" fill="url(#fur)"/>
+      </g>
+
+      <g class="head">
+        <path d="M118 128 L100 18 L196 78 Z" fill="url(#fur)"/><path d="M128 110 L117 46 L176 82 Z" fill="#ffb3c1"/>
+        <path d="M342 128 L360 18 L264 78 Z" fill="url(#fur)"/><path d="M332 110 L343 46 L284 82 Z" fill="#ffb3c1"/>
+        <ellipse cx="230" cy="180" rx="140" ry="124" fill="url(#fur)"/>
+        <path d="M96 210 l-22 10 l24 4 M364 210 l22 10 l-24 4" fill="url(#fur)" stroke="#e9781c" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M230 62 v34 M196 68 q6 18 4 30 M264 68 q-6 18 -4 30" stroke="#c45d10" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <ellipse cx="230" cy="228" rx="78" ry="54" fill="url(#cream)"/>
+        <!-- ochi -->
+        <g class="eyes">
+          <ellipse cx="174" cy="166" rx="34" ry="38" fill="#fff"/><ellipse cx="286" cy="166" rx="34" ry="38" fill="#fff"/>
+          <g class="iris"><ellipse cx="170" cy="170" rx="25" ry="29" fill="url(#irisG)"/><ellipse cx="282" cy="170" rx="25" ry="29" fill="url(#irisG)"/>
+            <ellipse cx="170" cy="172" rx="11" ry="19" fill="#141414"/><ellipse cx="282" cy="172" rx="11" ry="19" fill="#141414"/>
+            <circle cx="162" cy="158" r="8" fill="#fff"/><circle cx="274" cy="158" r="8" fill="#fff"/><circle cx="178" cy="182" r="4" fill="#fff"/><circle cx="290" cy="182" r="4" fill="#fff"/></g>
+          <g class="lids"><path d="M138 128 h72 v80 h-72 z" fill="url(#fur)"/><path d="M250 128 h72 v80 h-72 z" fill="url(#fur)"/></g>
+        </g>
+        <path class="brow brow-l" d="M140 112 q30 -16 60 -4" stroke="#8a3f08" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path class="brow brow-r" d="M260 108 q30 -12 60 4" stroke="#8a3f08" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <ellipse cx="128" cy="222" rx="22" ry="12" fill="#ff7b9c" opacity=".45"/><ellipse cx="332" cy="222" rx="22" ry="12" fill="#ff7b9c" opacity=".45"/>
+        <path d="M216 205 h28 l-14 15 z" fill="#ff7b9c" stroke="#c4466a" stroke-width="3" stroke-linejoin="round"/>
+        <path class="mouth-closed" d="M204 228 q13 15 26 0 q13 15 26 0" fill="none" stroke="#5a2a12" stroke-width="5" stroke-linecap="round"/>
+        <g id="mouthOpen" class="mouth-open"><ellipse cx="230" cy="246" rx="24" ry="20" fill="#6a1b1b"/><ellipse cx="230" cy="256" rx="14" ry="8" fill="#ff8fa3"/></g>
+        <g stroke="#5a2a12" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M150 226 l-70 -8 M150 238 l-68 10 M310 226 l70 -8 M310 238 l68 10"/></g>
+        <circle cx="318" cy="250" r="10" fill="#2f7bff" opacity=".85"/><circle cx="332" cy="242" r="5" fill="#2f7bff" opacity=".85"/>
+        <!-- bereta -->
+        <g class="beret"><ellipse cx="212" cy="66" rx="118" ry="42" fill="url(#beretG)" transform="rotate(-12 212 66)"/>
+          <path d="M150 88 q70 18 150 -18" stroke="#8f1020" stroke-width="5" fill="none" opacity=".5"/>
+          <path d="M214 26 q6 -18 18 -18" stroke="#8f1020" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+      </g>
+
+      <!-- brațul cu pensula -->
+      <g class="arm-r">
+        <path d="M318 400 C 360 380 385 350 392 320" fill="none" stroke="#e9781c" stroke-width="40" stroke-linecap="round"/>
+        <g class="brush-tool">
+          <path d="M384 336 L 446 196" stroke="#8a5a2b" stroke-width="12" stroke-linecap="round"/>
+          <path d="M440 210 L 452 182" stroke="#c9ced8" stroke-width="15"/>
+          <path id="brushTip" d="M449 186 C 452 168 462 158 470 150 C 470 166 466 180 457 190 Z" fill="#ff5fb7"/>
+        </g>
+        <circle cx="392" cy="322" r="24" fill="url(#fur)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div id="bubble" class="bubble hidden"><span id="bubbleText"></span></div>
+
+  <!-- Coada: oamenii care așteaptă să fie pictați -->
+  <section class="queue">
+    <div class="queue-title">WAITING LINE <span id="qCount"></span></div>
+    <div id="qPeople" class="q-people"></div>
+  </section>
+
+  <div id="joins" class="joins"></div>
+  <div id="alerts" class="alerts"></div>
+  <div id="drops" class="drops"></div>
+  <div id="splash" class="splash"></div>
+
+  <button id="soundBtn" class="sound-btn hidden">🔊 Click for sound</button>
+</div>
+<script src="overlay.js"></script>
+</body>
+</html>

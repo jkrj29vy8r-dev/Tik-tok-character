@@ -1,0 +1,120 @@
+// Teste pentru logica studioului Meowcasso (fără server, fără overlay).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import os from 'node:os';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Studio, displayName } from '../src/painter/studio.js';
+import { findColor, LINES } from '../src/painter/lines.js';
+
+const config = { tierTag: 10, tierPortrait: 100, tierLegend: 1000, likesPerSplash: 1000, idleAfterSec: 999 };
+const quiet = { info() {}, warn() {}, error() {} };
+
+function makeStudio() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'meow-'));
+  const s = new Studio({ config, dataDir: dir, log: quiet });
+  const out = [];
+  s.on('overlay', (m) => out.push(m));
+  return { s, out };
+}
+const user = (n, avatar) => ({ userId: n, uniqueId: n, nickname: n, avatar });
+const gift = (n, coins, extra = {}) => ({ type: 'gift', user: user(n), giftName: 'Rose', count: 1, coins, streaking: false, ...extra });
+
+test('pragurile: 1 = schiță, 10 = graffiti, 100 = portret, 1000 = legendar', () => {
+  const { s } = makeStudio();
+  assert.equal(s.tierFor(1), 'sketch');
+  assert.equal(s.tierFor(9), 'sketch');
+  assert.equal(s.tierFor(10), 'tag');
+  assert.equal(s.tierFor(99), 'tag');
+  assert.equal(s.tierFor(100), 'portrait');
+  assert.equal(s.tierFor(1000), 'legend');
+  s.stop();
+});
+
+test('primul gift începe imediat pictura, următorii stau la coadă', () => {
+  const { s, out } = makeStudio();
+  s.handle(gift('ana', 100));
+  s.handle(gift('dan', 1));
+  assert.equal(s.current.job.person.name, 'Ana');
+  assert.equal(s.current.job.tier, 'portrait');
+  assert.equal(s.queue.length, 1);
+  assert.ok(out.some((m) => m.kind === 'paint'));
+  s.stop();
+});
+
+test('același om la coadă: monedele se adună și primește upgrade', () => {
+  const { s, out } = makeStudio();
+  s.handle(gift('ana', 100)); // ocupă șevaletul
+  s.handle(gift('dan', 5));
+  s.handle(gift('dan', 5));
+  assert.equal(s.queue.length, 1);
+  assert.equal(s.queue[0].tier, 'tag');
+  s.handle(gift('dan', 95));
+  assert.equal(s.queue[0].tier, 'portrait');
+  assert.ok(out.some((m) => m.kind === 'alert' && m.type === 'upgrade'));
+  s.stop();
+});
+
+test('combo (streak): se pictează o singură dată, la final', () => {
+  const { s } = makeStudio();
+  s.handle(gift('ana', 3, { streaking: true, count: 3 }));
+  assert.equal(s.current, null);
+  s.handle(gift('ana', 12, { streaking: false, count: 12 }));
+  assert.equal(s.current.job.tier, 'tag');
+  assert.equal(s.current.job.count, 12);
+  assert.equal(s.queue.length, 0);
+  s.stop();
+});
+
+test('tap-tap: la prag face SPLASH și cel mai harnic primește schiță gratuită', () => {
+  const { s, out } = makeStudio();
+  s.handle({ type: 'like', user: user('ana'), count: 400 });
+  s.handle({ type: 'like', user: user('dan'), count: 700 });
+  const sp = out.find((m) => m.kind === 'splash');
+  assert.ok(sp);
+  assert.equal(sp.person.name, 'Dan');
+  assert.equal(s.current.job.free, true);
+  assert.equal(s.taps.count, 0);
+  s.stop();
+});
+
+test('portretele terminate ajung pe Wall of Fame (maxim 6)', async () => {
+  const { s } = makeStudio();
+  for (let i = 0; i < 8; i += 1) {
+    s.handle(gift(`om${i}`, 100));
+    s.finish();
+  }
+  assert.equal(s.stats.wall.length, 6);
+  assert.equal(s.stats.paintedToday, 8);
+  s.stop();
+});
+
+test('poza de profil TikTok trece prin proxy-ul local', () => {
+  const { s } = makeStudio();
+  const p = s.person(user('ana', 'https://p16-sign.tiktokcdn.com/abc.jpeg?x=1'));
+  assert.match(p.avatar, /^\/api\/avatar\?u=https%3A%2F%2Fp16-sign\.tiktokcdn\.com/);
+  assert.equal(s.person(user('dan', 'javascript:alert(1)')).avatar, null);
+  s.stop();
+});
+
+test('numele urâte nu ajung pe ecran sau în voce', () => {
+  assert.equal(displayName({ nickname: 'andrei_2009.ro' }), 'Andrei ro');
+  assert.equal(displayName({ nickname: 'muie psd' }), 'my friend');
+  assert.equal(displayName({ nickname: '🔥🔥', uniqueId: 'maria.x' }), 'my friend');
+  assert.equal(displayName({ nickname: 'Bianca' }), 'Bianca');
+});
+
+test('culorile din chat (engleză și română)', () => {
+  assert.equal(findColor('blue please'), 'blue');
+  assert.equal(findColor('vreau ALBASTRU'), 'blue');
+  assert.equal(findColor('roz!!'), 'pink');
+  assert.equal(findColor('credit card'), null); // „red” în interiorul altui cuvânt nu contează
+  assert.equal(findColor('salut'), null);
+});
+
+test('regula TikTok: nicio replică nu cere gifturi', () => {
+  const begging = /\b(send|donate|gift me|coins?|need \d+|who.?s next to send|drop a (rose|gift))\b/i;
+  for (const [cat, list] of Object.entries(LINES)) {
+    for (const line of list) assert.doesNotMatch(line, begging, `${cat}: ${line}`);
+  }
+});

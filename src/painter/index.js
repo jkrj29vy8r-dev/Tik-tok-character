@@ -1,0 +1,109 @@
+// Pornire: Meowcasso, pisica-pictor pentru live-uri TikTok.
+// Folosește aceleași conexiuni la TikTok ca Vlad.exe (TikFinity + conexiunea directă) și vocea
+// neuronală Microsoft (gratuită) în engleză, ca să poată rosti numele fiecărui om.
+import path from 'node:path';
+import { config as base } from '../config.js';
+import { Studio } from './studio.js';
+import { startPainterServer } from './server.js';
+import { LiveVoice } from '../livevoice.js';
+import { startSimulator, SIM_USERS } from '../sources/simulator.js';
+
+const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
+const env = process.env;
+
+const config = {
+  ...base,
+  port: num(env.PAINTER_PORT, 3001),
+  tierTag: num(env.PAINTER_TIER_TAG, 10),
+  tierPortrait: num(env.PAINTER_TIER_PORTRAIT, 100),
+  tierLegend: num(env.PAINTER_TIER_LEGEND, 1000),
+  likesPerSplash: Math.max(50, num(env.PAINTER_TAPS_PER_SPLASH, 1000)),
+  idleAfterSec: num(env.PAINTER_IDLE_AFTER_SEC, 14),
+  voiceName: env.PAINTER_VOICE || 'en-US-AndrewMultilingualNeural',
+  voicePitch: env.PAINTER_VOICE_PITCH || '+6%',
+  voiceRate: env.PAINTER_VOICE_RATE || '+12%',
+};
+
+const log = {
+  info: (...a) => console.log(time(), ...a),
+  warn: (...a) => console.warn(time(), ...a),
+  error: (...a) => console.error(time(), ...a),
+};
+function time() { return new Date().toLocaleTimeString('ro-RO'); }
+
+process.on('uncaughtException', (err) => log.error(`[eroare] ${err.stack || err.message}`));
+process.on('unhandledRejection', (err) => log.error(`[eroare] ${err?.stack || err}`));
+
+const simMode = process.argv.includes('--sim') || !config.tiktokUsername;
+const voice = env.PAINTER_VOICE === 'off'
+  ? null
+  : new LiveVoice({ voice: config.voiceName, pitch: config.voicePitch, rate: config.voiceRate, log });
+const studio = new Studio({ config, voice, dataDir: simMode ? path.join(config.dataDir, 'test') : config.dataDir, log });
+
+studio.on('log', (e) => log.info(e.kind === 'speech' ? `🎨🐱 ${e.voice ? '' : '[fără voce] '}${e.text}` : e.text));
+log.info(`[voce] ${voice ? `${config.voiceName} (Microsoft, gratuit)` : 'oprită (PAINTER_VOICE=off) — doar subtitrare'}`);
+log.info(`[praguri] schiță < ${config.tierTag} ≤ graffiti < ${config.tierPortrait} ≤ portret < ${config.tierLegend} ≤ legendar · splash la ${config.likesPerSplash} tap-uri`);
+
+// Simulatorul (test): oameni inventați, cu fețe desenate, gifturi, tap-tap, culori în chat.
+let sim = null;
+const SIM_COLORS = ['blue please', 'PINK!!', 'verde', 'gold', 'rainbow pls', 'purple', 'red', 'albastru'];
+const withAvatar = (e) => (e.user ? { ...e, user: { ...e.user, avatar: `/api/sim-avatar/${e.user.userId}` } } : e);
+const setSim = (on) => {
+  if (on && !sim) {
+    const s = startSimulator({ onEvent: (e) => studio.handle(withAvatar(e)), battles: false });
+    const t = setInterval(() => {
+      const user = SIM_USERS[Math.floor(Math.random() * SIM_USERS.length)];
+      studio.handle(withAvatar({ type: 'chat', user, text: SIM_COLORS[Math.floor(Math.random() * SIM_COLORS.length)] }));
+    }, 15000);
+    sim = { stop() { s.stop(); clearInterval(t); } };
+  }
+  if (!on && sim) { sim.stop(); sim = null; }
+  studio.simOn = Boolean(sim);
+  studio.broadcastState();
+};
+
+startPainterServer({ config, studio, log, onControlEvent: (e) => studio.handle(withTestAvatar(e)), onSimToggle: setSim });
+studio.start();
+
+// Evenimentele de test din panou: dacă nu au poză, primesc o față inventată.
+function withTestAvatar(e) {
+  if (e.user && !e.user.avatar) return { ...e, user: { ...e.user, avatar: `/api/sim-avatar/${e.user.userId}` } };
+  return e;
+}
+
+let tiktok = null;
+if (simMode) {
+  log.info(config.tiktokUsername ? '[mod] SIMULATOR (--sim)' : '[mod] SIMULATOR — nu e setat TIKTOK_USERNAME în .env');
+  setSim(true);
+} else {
+  const { startTikTok } = await import('../sources/tiktok.js');
+  const { startTikFinity } = await import('../sources/tikfinity.js');
+  const st = { direct: false, tikfinity: false, error: null };
+  const update = () => {
+    const via = st.tikfinity ? 'TikFinity' : st.direct ? 'direct' : null;
+    studio.tiktok = { connected: Boolean(via), via, username: config.tiktokUsername, error: st.error };
+    studio.broadcastState();
+  };
+  update();
+  const tf = startTikFinity({
+    username: config.tiktokUsername, log,
+    onEvent: (e) => studio.handle(e),
+    onStatus: (s) => { st.tikfinity = s.connected; update(); },
+  });
+  const direct = startTikTok({
+    username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, log,
+    onEvent: (e) => { if (!tf.connected) studio.handle(e); },
+    onStatus: (s) => { st.direct = s.connected; st.error = s.error || null; update(); },
+  });
+  tiktok = { stop() { tf.stop(); direct.stop(); } };
+}
+
+const shutdown = () => {
+  log.info('Închid studioul... Wall of Fame e salvat.');
+  setSim(false);
+  tiktok?.stop();
+  studio.stop();
+  process.exit(0);
+};
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

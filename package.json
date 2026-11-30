@@ -1,7 +1,7 @@
 {
   "name": "vlad-exe",
-  "version": "2.3.1",
-  "description": "Vlad.exe - personaj AI pentru live-uri TikTok (reacții la gifturi, battle-uri, chat)",
+  "version": "2.4.0",
+  "description": "Personaje pentru live-uri TikTok: Vlad.exe (vampir) și Meowcasso (pisica-pictor care pictează donatorii)",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
@@ -9,7 +9,9 @@
     "sim": "node src/index.js --sim",
     "test": "node --test test/*.test.js",
     "voices": "node scripts/voices.js",
-    "voices:check": "node scripts/voices.js --check"
+    "voices:check": "node scripts/voices.js --check",
+    "painter": "node src/painter/index.js",
+    "painter:sim": "node src/painter/index.js --sim"
   },
   "engines": {
     "node": ">=20"

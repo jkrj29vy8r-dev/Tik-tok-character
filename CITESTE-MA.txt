@@ -34,3 +34,13 @@ Testul (1-Porneste-TEST) are datele lui separate si nu atinge progresul de pe li
 Oprire: inchide fereastra neagra (sau Ctrl + C).
 
 Detalii complete: README.md si CHARACTER.md
+
+
+MEOWCASSO - PISICA-PICTOR (personaj nou, in engleza)
+====================================================
+Picteaza oamenii de pe live: 1 moneda = schita, 10+ = numele in graffiti,
+100+ = poza de profil pictata pe Wall of Fame, 1000+ = portret legendar.
+   TEST: dublu-click pe  6-Pictor-TEST.bat   -> panoul: http://localhost:3001/control
+   LIVE: dublu-click pe  7-Pictor-LIVE.bat   -> in OBS: Browser -> http://localhost:3001/overlay , 1080 x 1920
+Vocea (engleza) e gratuita (Microsoft). Merge si in paralel cu Vlad (Vlad e pe 3000, pictorul pe 3001).
+Regulile TikTok si strategia de reach: PICTOR.md (citeste sectiunea 7 inainte de primul live!)

@@ -24,7 +24,7 @@ export function startTikTok({ username, eulerApiKey, onEvent, onStatus = () => {
       userId: String(u.userId ?? u.id ?? u.uniqueId ?? u.displayId ?? 'anon'),
       uniqueId: u.uniqueId || u.displayId || '',
       nickname: u.nickname || u.nickName || '',
-      avatar: u.profilePictureUrl || u.avatarThumb?.urlList?.[0] || u.avatarThumb?.url?.[0] || null,
+      avatar: u.profilePictureUrl || pic(u.avatarLarge) || pic(u.avatarMedium) || pic(u.avatarThumb) || null,
     };
 
   connection.on(WebcastEvent.CHAT, (d) => {
@@ -157,6 +157,12 @@ export function startTikTok({ username, eulerApiKey, onEvent, onStatus = () => {
       try { connection.disconnect(); } catch { /* ignorăm */ }
     },
   };
+}
+
+// Prima adresă a pozei într-un format pe care browserul îl poate afișa (nu .heic).
+function pic(img) {
+  const list = img?.urlList || img?.url || img?.url_list || [];
+  return list.find((x) => typeof x === 'string' && !/\.heic/i.test(x)) || null;
 }
 
 function normalizeAnchors(info) {
