@@ -8,6 +8,12 @@ const BATTLE_FINISH = 5;
 const RESULT = { 0: 'win', 1: 'lose', 2: 'draw' };
 
 export function startTikTok({ username, eulerApiKey, onEvent, onStatus = () => {}, log = console }) {
+  // Site-ul Euler afișează cheia ascunsă („euler_abcd...wxyz”). Copiată așa, nu merge.
+  if (eulerApiKey && /\.\.\.|…|\*{3}/.test(eulerApiKey)) {
+    log.warn('[tiktok] ⚠ Cheia Euler din .env are „...” la mijloc: e forma ASCUNSĂ de pe site, nu cheia întreagă.');
+    log.warn('[tiktok] ➜ Pe eulerstream.com fă o cheie NOUĂ și copiaz-o cu butonul de copiere imediat după creare, apoi pune-o cu 5-Pune-cheia-Euler.bat.');
+    eulerApiKey = undefined; // fără cheie stricată: măcar încercăm varianta gratuită
+  }
   const connection = new TikTokLiveConnection(username, {
     signApiKey: eulerApiKey,
     enableExtendedGiftInfo: true,
