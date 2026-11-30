@@ -45,6 +45,7 @@
       case 'splash': return splash(m.person);
       case 'color': return colorPicked(m);
       case 'combo': return comboToast(m);
+      case 'progress': return progressToast(m);
       default: return undefined;
     }
   }
@@ -151,6 +152,7 @@
     if (s.color) setPaint(s.color, s.colorHex);
     renderQueue(s.queue || []);
     renderJar(s.session);
+    if (s.current) $('stoolBar').innerHTML = s.current.job.tier === 'sketch' || s.current.job.tier === 'tag' ? progressBar(s.current.progress) : '';
     renderFollower(s.latestFollower);
     // Overlay-ul a fost deschis în mijlocul unei picturi: continuăm de unde a rămas.
     if (s.current && s.current.job.id !== job?.id) startPaint(s.current.job, s.current.durationMs, s.current.elapsedMs);
@@ -203,10 +205,11 @@
       }
       el.className = `qp t-${j.tier}${i === 0 ? ' first' : ''}${el.classList.contains('walk') ? ' walk' : ''}`;
       const icon = { sketch: '🌹', tag: '💎', portrait: '👑', legend: '🌈' }[j.tier];
-      const sig = `${j.person.avatar}|${j.person.name}|${j.tier}`;
+      const pr = j.tier === 'sketch' || j.tier === 'tag' ? j.progress : null;
+      const sig = `${j.person.avatar}|${j.person.name}|${j.tier}|${pr?.n}`;
       if (el.dataset.sig !== sig) {
         el.dataset.sig = sig;
-        el.innerHTML = `<div class="hd">${avatarHtml(j.person)}</div><div class="tor">${j.free ? '🪣' : icon}</div><div class="lg"><i></i><i></i></div><div class="nm">${esc(j.person.name)}</div>`;
+        el.innerHTML = `<div class="hd">${avatarHtml(j.person)}</div><div class="tor">${j.free ? '🪣' : icon}</div><div class="lg"><i></i><i></i></div><div class="nm">${esc(j.person.name)}</div>${progressBar(pr)}`;
       }
     });
     let more = box.querySelector('.qp.more');
@@ -318,6 +321,7 @@
     $('stool').classList.remove('hidden');
     $('stoolHead').innerHTML = avatarHtml(j.person);
     $('stoolName').textContent = j.person.name;
+    $('stoolBar').innerHTML = j.tier === 'sketch' || j.tier === 'tag' ? progressBar(lastState?.current?.progress) : '';
     cat.classList.add('painting');
     cat.classList.toggle('spray', j.tier === 'tag');
     if (j.tier === 'legend' || j.tier === 'portrait') {
@@ -999,6 +1003,15 @@
     SFX.pop();
   }
   const comboSeen = new Map();
+  // bara „15/30 → portret” (monedele adunate pe tot live-ul)
+  function progressBar(pr) {
+    if (!pr || !pr.goal) return '';
+    const pct = Math.min(100, Math.round((pr.n / pr.goal) * 100));
+    return `<div class="pb"><i style="width:${pct}%"></i><span>${pr.n}/${pr.goal} 👑</span></div>`;
+  }
+  function progressToast(m) {
+    toast(`${avatarHtml(m.person)}<span>${esc(m.person?.name || '')}</span>${progressBar(m)}<span class="pt-lbl">→ portrait</span>`);
+  }
   function comboToast(m) {
     const key = `${m.person?.id}|${m.gift}`;
     if (Date.now() - (comboSeen.get(key) || 0) < 700) return;

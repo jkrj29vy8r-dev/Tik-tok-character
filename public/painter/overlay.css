@@ -310,3 +310,13 @@ body.preview .sound-btn { display: none !important; }
 .stool-fig .stool-legs { display: flex; justify-content: center; gap: 26px; height: 30px; }
 .stool-fig .stool-legs i { display: block; width: 8px; height: 30px; background: #6b3a17; border-radius: 3px; }
 .stool-fig .nm { margin-top: -2px; font: 700 18px Fredoka; color: #fff; background: #d81b60; border-radius: 99px; padding: 1px 10px; display: inline-block; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Progresul spre portret (monedele adunate pe live) ── */
+.pb { position: relative; width: 108px; height: 22px; margin: 4px auto 0; border-radius: 99px; background: rgba(43,26,18,.85); border: 2px solid #fff; overflow: hidden; }
+.pb i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffd21f, #f2b632, #ff8a1f); border-radius: 99px; transition: width .6s; }
+.pb span { position: relative; display: block; text-align: center; font: 700 15px/18px Fredoka; color: #fff; text-shadow: 0 1px 2px #000; }
+.toast .pb { width: 130px; height: 26px; margin: 0; }
+.toast .pb span { font-size: 17px; line-height: 22px; }
+.toast img, .toast .ini { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; display: grid; place-items: center; font-size: 18px; }
+.toast .pt-lbl { font-size: 18px; color: var(--gold); }
+.pill .adds { font-size: 15px; background: #d81b60; color: #fff; border-radius: 99px; padding: 1px 7px; }

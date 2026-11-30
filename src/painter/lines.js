@@ -77,6 +77,11 @@ export const LINES = {
     'Wait wait wait! {name} is now getting a {tier}!',
     'Level up! {name}, new plan: {tier}!',
   ],
+  unlocked: [
+    'YES! {name} collected enough for a {tier}! Here we go!',
+    'Portrait UNLOCKED for {name}! Every rose counted!',
+    '{name}, you made it! Your {tier} is coming up!',
+  ],
   queued: [
     'Got you, {name}! You are in line for a {tier}!',
     '{name}, I see you! Your {tier} is coming up soon!',

@@ -132,3 +132,31 @@ test('borcanul cu gifturi: total pe live, cel mai generos și ultimul follower',
   assert.equal(snap.latestFollower.name, 'Ioana');
   s.stop();
 });
+
+test('trandafirii se adună pe tot live-ul până la portret (prag 30)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'meow-'));
+  const s = new Studio({ config: { ...config, tierPortrait: 30, tierLegend: 300 }, dataDir: dir, log: quiet });
+  const out = [];
+  s.on('overlay', (m) => out.push(m));
+  s.handle(gift('ana', 10)); // graffiti, pictat imediat
+  s.finish();
+  s.handle(gift('ana', 5)); // schiță
+  s.finish();
+  assert.equal(s.progressOf('ana').n, 15);
+  assert.ok(out.some((m) => m.kind === 'progress' && m.n === 15 && m.goal === 30));
+  s.handle(gift('ana', 15)); // 30 → portret deblocat
+  assert.equal(s.current.job.tier, 'portrait');
+  assert.equal(s.progressOf('ana'), null); // contorul o ia de la zero
+  assert.ok(out.some((m) => m.kind === 'alert' && /UNLOCKED/.test(m.text)));
+  s.stop();
+});
+
+test('progresul se păstrează după restart în aceeași zi', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'meow-'));
+  const a = new Studio({ config: { ...config, tierPortrait: 30 }, dataDir: dir, log: quiet });
+  a.handle(gift('dan', 7));
+  a.stop();
+  const b = new Studio({ config: { ...config, tierPortrait: 30 }, dataDir: dir, log: quiet });
+  assert.equal(b.progressOf('dan').n, 7);
+  b.stop();
+});

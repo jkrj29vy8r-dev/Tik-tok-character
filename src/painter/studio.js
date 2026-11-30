@@ -74,7 +74,7 @@ export class Studio extends EventEmitter {
     this.idleTimer = null;
     this.seq = 0;
     this.tiktok = { connected: false, via: null };
-    this.stats = { wall: [], paintedTotal: 0, day: today(), paintedToday: 0, bucket: 0 };
+    this.stats = { wall: [], paintedTotal: 0, day: today(), paintedToday: 0, bucket: 0, progress: {} };
     this.load();
     this.taps.count = this.stats.bucket || 0;
   }
@@ -84,8 +84,9 @@ export class Studio extends EventEmitter {
     try {
       const s = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       this.stats = { ...this.stats, ...s, wall: Array.isArray(s.wall) ? s.wall.slice(0, WALL_SIZE) : [] };
+      if (!s.progress || typeof s.progress !== 'object') this.stats.progress = {};
     } catch { /* prima pornire */ }
-    if (this.stats.day !== today()) { this.stats.day = today(); this.stats.paintedToday = 0; }
+    if (this.stats.day !== today()) { this.stats.day = today(); this.stats.paintedToday = 0; this.stats.progress = {}; }
   }
 
   save() {
@@ -178,41 +179,72 @@ export class Studio extends EventEmitter {
     this.session.by.set(person.id, tally);
     for (let i = 0; i < Math.min(12, e.count || 1); i += 1) { this.session.jar.push(String(e.giftName || 'Rose')); this.session.jarCount += 1; }
     if (this.session.jar.length > 90) this.session.jar = this.session.jar.slice(-90);
-    // Dacă omul e deja la coadă și n-a început pictura, îi adunăm monedele (și poate primește upgrade).
+    // Monedele fiecărui om se adună pe tot live-ul (până la miezul nopții). Când ajung la pragul de
+    // portret, următorul lui desen devine portret, iar contorul o ia de la zero.
+    if (this.stats.day !== today()) { this.stats.day = today(); this.stats.paintedToday = 0; this.stats.progress = {}; }
+    const progress = (this.stats.progress[person.id] || 0) + coins;
+    let tier = this.tierFor(coins) === 'tag' ? 'tag' : 'sketch';
+    let unlocked = false;
+    if (progress >= this.tiers.portrait) {
+      tier = progress >= this.tiers.legend ? 'legend' : 'portrait';
+      unlocked = coins < this.tiers.portrait; // a ajuns la portret adunând gifturi mai mici
+      delete this.stats.progress[person.id];
+    } else {
+      this.stats.progress[person.id] = progress;
+    }
+    this.save();
+
+    // Dacă omul e deja la coadă și n-a început pictura, îi adunăm desenele într-unul singur (și poate primește upgrade).
     const waiting = this.queue.find((j) => j.person.id === person.id && !j.free);
     if (waiting) {
       const before = waiting.tier;
       waiting.coins += coins;
       waiting.count += e.count || 1;
-      waiting.tier = this.tierFor(waiting.coins);
+      waiting.tier = maxTier(waiting.tier, tier, this.tierFor(waiting.coins) === 'tag' ? 'tag' : 'sketch');
       if (person.avatar) waiting.person.avatar = person.avatar;
       if (TIERS.indexOf(waiting.tier) > TIERS.indexOf(before)) {
         this.emit('overlay', { kind: 'alert', type: 'upgrade', person, text: `UPGRADE → ${TIER_LABEL[waiting.tier].toUpperCase()}`, icon: TIER_ICON[waiting.tier] });
-        this.say('upgrade', { name: person.name, tier: TIER_LABEL[waiting.tier] }, { priority: 2 });
-      }
+        this.say(unlocked ? 'unlocked' : 'upgrade', { name: person.name, tier: TIER_LABEL[waiting.tier] }, { priority: 2 });
+      } else this.emitProgress(person);
       this.broadcastState();
       return;
     }
     const job = {
       id: `j${Date.now().toString(36)}${(this.seq++).toString(36)}`,
       person,
-      tier: this.tierFor(coins),
+      tier,
       coins,
       gift: String(e.giftName || 'Rose'),
       count: e.count || 1,
       color: this.color,
+      unlocked,
       at: Date.now(),
     };
+    if (!unlocked) this.emitProgress(person);
     this.enqueue(job);
+  }
+
+  /** Cât mai are omul până la portret (pentru bara de pe ecran). */
+  progressOf(id) {
+    const n = this.stats.progress[id] || 0;
+    return n > 0 ? { n, goal: this.tiers.portrait } : null;
+  }
+
+  emitProgress(person) {
+    const pr = this.progressOf(person.id);
+    if (pr) this.emit('overlay', { kind: 'progress', person, ...pr });
   }
 
   enqueue(job) {
     this.queue.push(job);
-    if (job.tier !== 'sketch') {
+    if (job.unlocked) {
+      this.emit('overlay', { kind: 'alert', type: 'upgrade', person: job.person, text: `${TIER_LABEL[job.tier].toUpperCase()} UNLOCKED!`, icon: TIER_ICON[job.tier] });
+      this.say('unlocked', { name: job.person.name, tier: TIER_LABEL[job.tier] }, { priority: 3 });
+    } else if (job.tier !== 'sketch') {
       this.emit('overlay', { kind: 'alert', type: 'gift', person: job.person, text: TIER_LABEL[job.tier].toUpperCase(), icon: TIER_ICON[job.tier] });
     }
     if (this.current || this.paused) {
-      if (job.tier !== 'sketch') this.say('queued', { name: job.person.name, tier: TIER_LABEL[job.tier] }, { priority: 1, maxAgeMs: 15000 });
+      if (job.tier !== 'sketch' && !job.unlocked) this.say('queued', { name: job.person.name, tier: TIER_LABEL[job.tier] }, { priority: 1, maxAgeMs: 15000 });
       if (this.queue.length === 8) this.say('busy', {}, { priority: 0 });
     }
     this.broadcastState();
@@ -321,7 +353,7 @@ export class Studio extends EventEmitter {
     this.emit('overlay', { kind: 'paintDone', jobId: job.id, skipped });
     if (!skipped) {
       this.stats.paintedTotal += 1;
-      if (this.stats.day !== today()) { this.stats.day = today(); this.stats.paintedToday = 0; }
+      if (this.stats.day !== today()) { this.stats.day = today(); this.stats.paintedToday = 0; this.stats.progress = {}; }
       this.stats.paintedToday += 1;
       const vars = { name: job.person.name };
       if (job.tier === 'portrait' || job.tier === 'legend') {
@@ -479,8 +511,8 @@ export class Studio extends EventEmitter {
   snapshot() {
     return {
       kind: 'state',
-      queue: this.queue.map(({ id, person, tier, count, gift, free }) => ({ id, person, tier, count, gift, free: Boolean(free) })),
-      current: this.current ? { job: this.current.job, durationMs: this.current.durationMs, elapsedMs: Date.now() - this.current.startedAt } : null,
+      queue: this.queue.map(({ id, person, tier, count, gift, free }) => ({ id, person, tier, count, gift, free: Boolean(free), progress: this.progressOf(person.id) })),
+      current: this.current ? { job: this.current.job, progress: this.progressOf(this.current.job.person.id), durationMs: this.current.durationMs, elapsedMs: Date.now() - this.current.startedAt } : null,
       wall: this.stats.wall.map(({ thumb, ...w }) => ({ ...w, hasThumb: Boolean(thumb) })),
       paintedToday: this.stats.paintedToday,
       paintedTotal: this.stats.paintedTotal,
@@ -518,6 +550,10 @@ export class Studio extends EventEmitter {
     clearTimeout(this.stateTimer);
     this.stateTimer = setTimeout(() => this.emit('overlay', this.snapshot()), 30);
   }
+}
+
+function maxTier(...tiers) {
+  return tiers.reduce((a, b) => (TIERS.indexOf(b) > TIERS.indexOf(a) ? b : a), 'sketch');
 }
 
 function today() {
