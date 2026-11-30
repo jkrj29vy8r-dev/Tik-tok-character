@@ -23,6 +23,7 @@ echo.
 echo  Pornesc Meowcasso. Se conecteaza singur cand intri live (cel mai sigur: cu TikFinity pornit).
 echo  In OBS / LIVE Studio: sursa Browser -> http://localhost:3001/overlay , 1080 x 1920
 echo.
-start "" cmd /c "timeout /t 5 >nul & start http://localhost:3001/control"
-call npm run painter
+echo  Panoul se deschide singur in browser cand studioul e gata. NU inchide fereastra asta cat esti live.
+echo.
+call npm run painter -- --open
 pause

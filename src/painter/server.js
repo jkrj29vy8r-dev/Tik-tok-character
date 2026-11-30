@@ -4,6 +4,7 @@ import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
 import express from 'express';
+import { spawn } from 'node:child_process';
 import { WebSocketServer } from 'ws';
 import { PUBLIC_DIR, ROOT } from '../paths.js';
 
@@ -14,7 +15,7 @@ const PAINTER_DIR = path.join(PUBLIC_DIR, 'painter');
 const AVATAR_HOST = /(^|\.)(tiktokcdn(-[a-z]+)?\.com|ibyteimg\.com|byteimg\.com|ibytedtos\.com|muscdn\.com|tiktok\.com)$/i;
 const MAX_AVATAR = 3 * 1024 * 1024;
 
-export function startPainterServer({ config, studio, onControlEvent, onSimToggle, log = console }) {
+export function startPainterServer({ config, studio, onControlEvent, onSimToggle, openBrowser = false, log = console }) {
   const app = express();
   app.use((req, res, next) => {
     if (!req.path.startsWith('/api/avatar') && !req.path.startsWith('/api/sim-avatar')) res.set('Cache-Control', 'no-store');
@@ -123,8 +124,18 @@ export function startPainterServer({ config, studio, onControlEvent, onSimToggle
     const base = `http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`;
     log.info(`[server] Overlay (OBS):     ${base}/overlay`);
     log.info(`[server] Panou de control:  ${base}/control`);
+    if (openBrowser) openUrl(`http://localhost:${config.port}/control`, log);
   });
   return server;
+}
+
+// Deschide panoul în browser abia când serverul e gata (altfel Chrome arată „refused to connect”).
+function openUrl(url, log) {
+  try {
+    const cmd = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
+      : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+    spawn(cmd[0], cmd[1], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+  } catch (err) { log.warn(`[server] nu pot deschide browserul: ${err.message}`); }
 }
 
 // ── Avatar SVG inventat (doar pentru test) ──

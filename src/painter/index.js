@@ -62,7 +62,7 @@ const setSim = (on) => {
   studio.broadcastState();
 };
 
-startPainterServer({ config, studio, log, onControlEvent: (e) => studio.handle(withTestAvatar(e)), onSimToggle: setSim });
+startPainterServer({ config, studio, log, openBrowser: process.argv.includes('--open'), onControlEvent: (e) => studio.handle(withTestAvatar(e)), onSimToggle: setSim });
 studio.start();
 
 // Evenimentele de test din panou: dacă nu au poză, primesc o față inventată.

@@ -21,6 +21,7 @@ echo.
 echo  Pornesc studioul lui Meowcasso (test, cu oameni inventati)...
 echo  Panoul: http://localhost:3001/control    Overlay: http://localhost:3001/overlay
 echo.
-start "" cmd /c "timeout /t 5 >nul & start http://localhost:3001/control"
-call npm run painter:sim
+echo  Panoul se deschide singur in browser cand studioul e gata. NU inchide fereastra asta cat esti live.
+echo.
+call npm run painter:sim -- --open
 pause
