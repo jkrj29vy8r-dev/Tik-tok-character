@@ -153,7 +153,7 @@ export class Studio extends EventEmitter {
   }
 
   onGift(e) {
-    const key = `${e.user?.userId}|${e.giftName}`;
+    const key = e.streakKey || `${e.user?.userId}|${e.giftName}`;
     if (e.streaking) {
       // Combo în desfășurare: așteptăm finalul (sau 5 secunde de pauză).
       const prev = this.streaks.get(key);

@@ -61,6 +61,11 @@
     lines.push(t.tikfinity
       ? '✅ <b>TikFinity</b>: pornit și conectat la program'
       : '❌ <b>TikFinity</b>: nu e pornit (deschide <b>aplicația TikFinity pentru Windows</b>, nu site-ul, și conecteaz-o la contul tău)');
+    lines.push(!t.ssnConfigured
+      ? '➖ <b>Social Stream Ninja</b>: nesetat (opțional: 8-Pune-sesiunea-SSN.bat)'
+      : t.ssn
+        ? '✅ <b>Social Stream Ninja</b>: conectat la serverul SSN (ține pagina live-ului deschisă în Chrome, cu extensia pornită)'
+        : '❌ <b>Social Stream Ninja</b>: nu mă pot conecta la serverul SSN (verifică ID-ul sesiunii)');
     lines.push(t.direct
       ? '✅ <b>Conexiune directă</b>: conectat la live'
       : `❌ <b>Conexiune directă</b>: ${esc(t.error || 'neconectat')}${t.euler ? '' : ' · fără cheie Euler (5-Pune-cheia-Euler.bat)'}`);

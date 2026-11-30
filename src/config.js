@@ -6,6 +6,8 @@ const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? 
 export const config = {
   tiktokUsername: (process.env.TIKTOK_USERNAME || '').replace(/^@/, '').trim(),
   eulerApiKey: process.env.EULER_API_KEY || undefined,
+  // Social Stream Ninja (gratuit): ID-ul sesiunii din extensie
+  ssnSession: (process.env.SSN_SESSION || '').trim(),
 
   port: num(process.env.PORT, 3000),
   // 127.0.0.1 = doar pe calculatorul tău. 0.0.0.0 = și din rețea (setează CONTROL_PASSWORD!)

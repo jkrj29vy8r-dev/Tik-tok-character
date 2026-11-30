@@ -45,3 +45,12 @@ Picteaza oamenii de pe live: 1 moneda = schita, 10+ = numele in graffiti,
    LIVE: dublu-click pe  7-Pictor-LIVE.bat   -> in OBS: Browser -> http://localhost:3001/overlay , 1080 x 1920
 Vocea (engleza) e gratuita (Microsoft). Merge si in paralel cu Vlad (Vlad e pe 3000, pictorul pe 3001).
 Regulile TikTok si strategia de reach: PICTOR.md (citeste sectiunea 7 inainte de primul live!)
+
+GIFTURILE NU AJUNG LA PISICA? (TikTok blocheaza conexiunea directa, Euler gratuit nu mai merge)
+Varianta GRATUITA 1: TikFinity (aplicatia pentru Windows), conectata la contul tau.
+Varianta GRATUITA 2: Social Stream Ninja:
+   a) instaleaza Social Stream Ninja de pe https://socialstream.ninja
+   b) in meniul extensiei porneste "Enable remote API control of extension" si "Send chat messages to API server"
+   c) dublu-click pe 8-Pune-sesiunea-SSN.bat si lipeste ID-ul sesiunii (Session ID)
+   d) intra live, deschide in Chrome https://www.tiktok.com/@smvx07/live si lasa tab-ul deschis
+   e) porneste 7-Pictor-LIVE.bat -> in panou: "Social Stream Ninja: conectat"

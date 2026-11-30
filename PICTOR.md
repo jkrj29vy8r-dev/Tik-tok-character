@@ -111,6 +111,20 @@ Zona de jos rămâne liberă, ca să nu fie acoperită de chatul TikTok.
 
 ---
 
+### Conexiunea la TikTok (de unde vin gifturile)
+
+Programul ascultă trei surse și folosește una singură odată, ca să nu numere un gift de două ori:
+
+1. **TikFinity**: aplicația gratuită pentru Windows, conectată la contul tău. E cea mai simplă.
+2. **Social Stream Ninja** (gratuit, `8-Pune-sesiunea-SSN.bat`): extensia citește gifturile, follow-urile, intrările și chatul din pagina live-ului tău deschisă în Chrome.
+   - În meniul extensiei pornești „Enable remote API control of extension” și „Send chat messages to API server”.
+   - Lipești ID-ul sesiunii cu `8-Pune-sesiunea-SSN.bat`.
+   - Ții deschis, în Chrome, tab-ul `tiktok.com/@contul_tau/live`.
+   - Like-urile vin fără număr exact, așa că găleata se umple aproximativ.
+3. **Conexiunea directă**: din 2026, Euler cere abonament plătit (Business), deci fără el de obicei nu merge.
+
+Căsuța de diagnostic din panou arată ce sursă merge și când a venit ultimul eveniment din live.
+
 ## 6. Setări (`.env`)
 
 ```

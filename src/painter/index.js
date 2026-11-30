@@ -78,17 +78,21 @@ if (simMode) {
 } else {
   const { startTikTok } = await import('../sources/tiktok.js');
   const { startTikFinity } = await import('../sources/tikfinity.js');
-  const st = { direct: false, tikfinity: false, error: null, last: null, tfLast: 0 };
+  const { startSocialStream, cleanSession } = await import('../sources/socialstream.js');
+  const st = { direct: false, tikfinity: false, ssn: false, error: null, last: null, tfLast: 0, ssnLast: 0 };
+  const ssnId = cleanSession(config.ssnSession);
   const update = () => {
-    const via = st.tikfinity ? 'TikFinity' : st.direct ? 'direct' : null;
+    const via = st.tikfinity ? 'TikFinity' : (st.ssn && st.ssnLast) ? 'Social Stream' : st.direct ? 'direct' : st.ssn ? 'Social Stream' : null;
     studio.tiktok = {
       connected: Boolean(via), via, username: config.tiktokUsername, error: st.error,
       tikfinity: st.tikfinity, direct: st.direct, last: st.last, euler: Boolean(config.eulerApiKey),
+      ssn: st.ssn, ssnConfigured: Boolean(ssnId),
     };
     studio.broadcastState();
   };
   // Primul eveniment de fiecare fel apare în fereastra neagră: așa se vede clar dacă vine ceva din live.
   const seen = new Set();
+  let lastPush = 0;
   const fromLive = (via) => (e) => {
     if (!seen.has(`${via}:${e.type}`)) {
       seen.add(`${via}:${e.type}`);
@@ -96,25 +100,35 @@ if (simMode) {
     }
     st.last = { type: e.type, via, at: Date.now() };
     if (via === 'TikFinity') st.tfLast = Date.now();
+    if (via === 'Social Stream') st.ssnLast = Date.now();
     studio.handle(e);
-    if (e.type === 'gift' || !lastPush || Date.now() - lastPush > 3000) { lastPush = Date.now(); update(); }
+    if (e.type === 'gift' || Date.now() - lastPush > 3000) { lastPush = Date.now(); update(); }
   };
-  let lastPush = 0;
+  // O singură sursă „vorbește” odată, ca să nu vină fiecare gift de două ori:
+  // TikFinity, apoi Social Stream Ninja, apoi conexiunea directă. O sursă tăcută 30 de secunde își pierde rândul.
+  const quiet = (connected, lastAt) => !connected || Date.now() - lastAt > 30_000;
   update();
   const tf = startTikFinity({
     username: config.tiktokUsername, log,
     onEvent: fromLive('TikFinity'),
     onStatus: (s) => { st.tikfinity = s.connected; update(); },
   });
+  const viaSsn = fromLive('Social Stream');
+  const ssn = ssnId
+    ? startSocialStream({
+      session: ssnId, server: process.env.SSN_SERVER || undefined, log,
+      onEvent: (e) => { if (quiet(tf.connected, st.tfLast)) viaSsn(e); },
+      onStatus: (s) => { st.ssn = s.connected; update(); },
+    })
+    : null;
+  if (!ssnId) log.info('[ssn] Social Stream Ninja nu e setat (opțional): 8-Pune-sesiunea-SSN.bat');
   const viaDirect = fromLive('direct');
   const direct = startTikTok({
     username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, log,
-    // Când TikFinity trimite evenimente, le ignorăm pe cele directe (ca să nu vină fiecare gift de două ori).
-    // Dacă TikFinity e deschis, dar nu trimite nimic de 30 de secunde, folosim conexiunea directă.
-    onEvent: (e) => { if (!tf.connected || Date.now() - st.tfLast > 30_000) viaDirect(e); },
+    onEvent: (e) => { if (quiet(tf.connected, st.tfLast) && quiet(st.ssn, st.ssnLast)) viaDirect(e); },
     onStatus: (s) => { st.direct = s.connected; st.error = s.error || null; update(); },
   });
-  tiktok = { stop() { tf.stop(); direct.stop(); } };
+  tiktok = { stop() { tf.stop(); ssn?.stop(); direct.stop(); } };
 }
 
 const shutdown = () => {
