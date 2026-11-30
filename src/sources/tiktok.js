@@ -139,7 +139,9 @@ export function startTikTok({ username, eulerApiKey, onEvent, onStatus = () => {
       const subs = err?.config?.requestErrs || err?.requestErrs || [];
       for (const e of subs) log.warn(`[tiktok]   • ${String(e?.message || e).slice(0, 220)}`);
       const all = [err.message, ...subs.map((e) => String(e?.message || e))].join(' ');
-      if (!eulerApiKey && /permission|euler/i.test(all)) {
+      if (/business plan|pricing/i.test(all)) {
+        log.warn('[tiktok] ➜ Euler cere acum abonament plătit (Business) pentru conexiunea directă. SOLUȚIA GRATUITĂ: aplicația TikFinity pentru Windows, conectată la contul tău.');
+      } else if (!eulerApiKey && /permission|euler/i.test(all)) {
         log.warn('[tiktok] ➜ SOLUȚIA: fă-ți o cheie GRATUITĂ pe https://www.eulerstream.com și pune-o cu 5-Pune-cheia-Euler.bat');
       } else if (/offline|not live|UserOffline/i.test(all)) {
         log.warn(`[tiktok] ➜ @${username} nu pare să fie live acum. Intră live, iar Vlad se conectează singur.`);
