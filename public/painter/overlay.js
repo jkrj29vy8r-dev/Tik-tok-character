@@ -150,6 +150,8 @@
     $('mLegend').textContent = `${s.tiers.legend}🪙`;
     if (s.color) setPaint(s.color, s.colorHex);
     renderQueue(s.queue || []);
+    renderJar(s.session);
+    renderFollower(s.latestFollower);
     // Overlay-ul a fost deschis în mijlocul unei picturi: continuăm de unde a rămas.
     if (s.current && s.current.job.id !== job?.id) startPaint(s.current.job, s.current.durationMs, s.current.elapsedMs);
     if (!s.current && job && !job.done) paintDone(job.id, true);
@@ -171,7 +173,8 @@
 
   // ── Coada (oamenii care așteaptă cu poza lor) ──
   const qEls = new Map();
-  const MAX_VISIBLE = 7;
+  const MAX_VISIBLE = 6;
+  const Q0 = 150; // primul loc e scăunelul de lângă șevalet
   function renderQueue(queue) {
     $('qCount').textContent = queue.length ? `· ${queue.length}` : '';
     const box = $('qPeople');
@@ -186,7 +189,7 @@
     }
     visible.forEach((j, i) => {
       let el = qEls.get(j.id);
-      const left = 14 + i * 128;
+      const left = Q0 + i * 128;
       if (!el) {
         el = document.createElement('div');
         el.style.left = '1100px';
@@ -211,7 +214,7 @@
       if (!more) {
         more = document.createElement('div');
         more.className = 'qp more';
-        more.style.left = `${14 + MAX_VISIBLE * 128}px`;
+        more.style.left = `${Q0 + MAX_VISIBLE * 128}px`;
         box.appendChild(more);
       }
       more.innerHTML = `<div class="hd">+${queue.length - MAX_VISIBLE}</div><div class="tor">⏳</div><div class="lg"><i></i><i></i></div><div class="nm">more</div>`;
@@ -221,6 +224,44 @@
     el.classList.add('walk');
     clearTimeout(el._walk);
     el._walk = setTimeout(() => el.classList.remove('walk'), 750);
+  }
+
+  // ── Borcanul cu gifturi + ultimul follower ──
+  const GIFT_ICON = [[/rose/i, '🌹'], [/heart/i, '❤️'], [/do(ugh)?nut/i, '🍩'], [/ice ?cream/i, '🍦'], [/^gg$/i, '🎮'], [/tiktok/i, '🎵'],
+    [/perfume/i, '🧴'], [/corgi|dog/i, '🐶'], [/money/i, '💸'], [/galaxy/i, '🌌'], [/lion/i, '🦁'], [/universe|planet/i, '🪐'],
+    [/star/i, '⭐'], [/crown/i, '👑'], [/splash/i, '🎨'], [/sun/i, '🌞'], [/flower|bouquet/i, '💐'], [/cake/i, '🎂']];
+  const giftIcon = (g) => (GIFT_ICON.find(([re]) => re.test(g)) || [null, '🎁'])[1];
+  let jarSeen = -1;
+  function renderJar(sess) {
+    if (!sess) return;
+    $('jarCoins').textContent = sess.coins.toLocaleString('en-US');
+    const items = sess.jar || [];
+    const box = $('jarItems');
+    const total = sess.jarCount || 0;
+    const fresh = jarSeen < 0 || total < jarSeen ? items.length : Math.min(items.length, total - jarSeen);
+    if (jarSeen < 0 || total < jarSeen) box.innerHTML = '';
+    items.slice(items.length - fresh).forEach((g) => {
+      const sp = document.createElement('span');
+      sp.textContent = giftIcon(g);
+      sp.style.setProperty('--r', `${Math.round(rnd(-35, 35))}deg`);
+      if (jarSeen >= 0) sp.className = 'new';
+      box.appendChild(sp);
+    });
+    if (fresh && jarSeen >= 0) { $('jar').classList.remove('bump'); void $('jar').offsetWidth; $('jar').classList.add('bump'); }
+    while (box.children.length > 90) box.firstChild.remove();
+    jarSeen = total;
+    const top = sess.top;
+    $('jarTop').classList.toggle('hidden', !top);
+    if (top) $('jarTop').innerHTML = `👑 ${avatarHtml(top.person)}<span>${esc(top.person.name)}</span> ${top.coins}`;
+  }
+  let followerId = null;
+  function renderFollower(p) {
+    $('follower').classList.toggle('hidden', !p);
+    if (!p || p.id === followerId) return;
+    followerId = p.id;
+    $('followerAv').innerHTML = avatarHtml(p);
+    $('followerName').textContent = p.name;
+    $('follower').classList.remove('pop'); void $('follower').offsetWidth; $('follower').classList.add('pop');
   }
 
   // ── Wall of Fame ──
@@ -274,6 +315,9 @@
     $('sitter').classList.remove('hidden');
     $('sitterImg').src = j.person.avatar || `data:image/svg+xml,${encodeURIComponent(fallbackSvg(j.person.name))}`;
     $('sitterName').textContent = j.person.name;
+    $('stool').classList.remove('hidden');
+    $('stoolHead').innerHTML = avatarHtml(j.person);
+    $('stoolName').textContent = j.person.name;
     cat.classList.add('painting');
     cat.classList.toggle('spray', j.tier === 'tag');
     if (j.tier === 'legend' || j.tier === 'portrait') {
@@ -293,6 +337,7 @@
     cat.classList.remove('painting', 'spray');
     brush.classList.add('hidden');
     $('sitter').classList.add('hidden');
+    setTimeout(() => { if (!job || job.done) $('stool').classList.add('hidden'); }, skipped ? 0 : 2500);
     if (skipped) { clearBoard('idle'); scheduleIdle(1500); return; }
     const j = job;
     if (j.finish) j.finish();

@@ -118,3 +118,17 @@ test('regula TikTok: nicio replică nu cere gifturi', () => {
     for (const line of list) assert.doesNotMatch(line, begging, `${cat}: ${line}`);
   }
 });
+
+test('borcanul cu gifturi: total pe live, cel mai generos și ultimul follower', () => {
+  const { s } = makeStudio();
+  s.handle(gift('ana', 30));
+  s.handle(gift('dan', 100));
+  s.handle(gift('ana', 5, { count: 5 }));
+  s.handle({ type: 'follow', user: user('ioana') });
+  const snap = s.snapshot();
+  assert.equal(snap.session.coins, 135);
+  assert.equal(snap.session.top.person.name, 'Dan');
+  assert.equal(snap.session.jarCount, 7);
+  assert.equal(snap.latestFollower.name, 'Ioana');
+  s.stop();
+});

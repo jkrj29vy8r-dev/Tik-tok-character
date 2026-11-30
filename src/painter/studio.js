@@ -64,6 +64,9 @@ export class Studio extends EventEmitter {
     this.colorBy = null;
     this.colorAt = 0;
     this.taps = { count: 0, by: new Map() };
+    // Borcanul cu gifturi al live-ului de azi (doar afișare: total, cel mai generos, ce gifturi au venit)
+    this.session = { coins: 0, by: new Map(), jar: [], jarCount: 0 };
+    this.latestFollower = null;
     this.lastSaid = new Map();
     this.lastJoinVoice = 0;
     this.lastHello = 0;
@@ -168,6 +171,13 @@ export class Studio extends EventEmitter {
     const person = this.person(e.user);
     const coins = Math.max(1, Number(e.coins) || 1);
     this.emitLog(`🎁 ${person.name}: ${e.giftName} ×${e.count || 1} (${coins} monede)`);
+    this.session.coins += coins;
+    const tally = this.session.by.get(person.id) || { person, coins: 0 };
+    tally.coins += coins;
+    tally.person = person;
+    this.session.by.set(person.id, tally);
+    for (let i = 0; i < Math.min(12, e.count || 1); i += 1) { this.session.jar.push(String(e.giftName || 'Rose')); this.session.jarCount += 1; }
+    if (this.session.jar.length > 90) this.session.jar = this.session.jar.slice(-90);
     // Dacă omul e deja la coadă și n-a început pictura, îi adunăm monedele (și poate primește upgrade).
     const waiting = this.queue.find((j) => j.person.id === person.id && !j.free);
     if (waiting) {
@@ -240,6 +250,7 @@ export class Studio extends EventEmitter {
   onSocial(type, user) {
     if (!user) return;
     const person = this.person(user);
+    if (type === 'follow') { this.latestFollower = person; this.broadcastState(); }
     this.emit('overlay', { kind: 'alert', type, person, text: type === 'follow' ? 'NEW FAN!' : 'SHARED THE STUDIO!', icon: type === 'follow' ? '⭐' : '🚀' });
     this.say(type, { name: person.name }, { priority: 2, maxAgeMs: 20000 });
     this.emitLog(`${type === 'follow' ? '⭐ follow' : '🚀 share'}: ${person.name}`);
@@ -484,6 +495,13 @@ export class Studio extends EventEmitter {
       voice: Boolean(this.voice?.enabled),
       tiktok: this.tiktok,
       sim: Boolean(this.simOn),
+      session: {
+        coins: this.session.coins,
+        top: [...this.session.by.values()].sort((a, b) => b.coins - a.coins)[0] || null,
+        jar: this.session.jar,
+        jarCount: this.session.jarCount,
+      },
+      latestFollower: this.latestFollower,
     };
   }
 

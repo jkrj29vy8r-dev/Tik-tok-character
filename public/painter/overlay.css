@@ -67,7 +67,7 @@ body { font-family: Fredoka, 'Segoe UI', sans-serif; color: var(--ink); }
 
 /* ── Wall of Fame ── */
 .wall { position: absolute; top: 252px; left: 24px; right: 24px; height: 178px; z-index: 4; }
-.wall-title { text-align: center; font: 700 22px Fredoka; letter-spacing: 6px; color: #7a3d12; }
+.wall-title { position: relative; text-align: center; font: 700 22px Fredoka; letter-spacing: 6px; color: #fff; -webkit-text-stroke: 5px #3a2412; paint-order: stroke fill; }
 .wall-frames { display: flex; justify-content: center; gap: 22px; margin-top: 6px; }
 .wf { position: relative; width: 122px; text-align: center; animation: hangIn .8s cubic-bezier(.2,1.5,.4,1) both; }
 .wf::before { content: ''; position: absolute; left: 50%; top: -10px; width: 60px; height: 22px; margin-left: -30px;
@@ -78,7 +78,7 @@ body { font-family: Fredoka, 'Segoe UI', sans-serif; color: var(--ink); }
 .wf .fr img, .wf .fr canvas { width: 100%; height: 100%; display: block; border-radius: 2px; object-fit: cover; background: #fff; box-shadow: inset 0 0 0 2px rgba(0,0,0,.3); }
 .wf.legend .fr { background: conic-gradient(from 0deg, #ff3b4e, #ffd21f, #2fd36a, #2f7bff, #9b4dff, #ff3b4e); animation: sway 5s ease-in-out infinite, legendGlow 1.6s ease-in-out infinite; }
 .wf.legend::after { content: '👑'; position: absolute; top: -26px; right: -12px; font-size: 34px; transform: rotate(18deg); }
-.wf .nm { display: block; margin-top: 4px; font: 600 18px Fredoka; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf .nm { display: block; margin: 4px auto 0; max-width: 122px; font: 600 17px Fredoka; color: #fff; background: rgba(43,26,18,.8); border-radius: 99px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wf.empty .fr { background: rgba(122,61,18,.15); box-shadow: inset 0 0 0 3px rgba(122,61,18,.3); display: grid; place-items: center; font-size: 40px; opacity: .6; }
 @keyframes hangIn { from { transform: translateY(-120px) rotate(-14deg); opacity: 0; } }
 @keyframes sway { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
@@ -257,3 +257,56 @@ body { font-family: Fredoka, 'Segoe UI', sans-serif; color: var(--ink); }
 
 /* Previzualizare în panou */
 body.preview .sound-btn { display: none !important; }
+
+/* ── Fereastra cu apus + luminițe ── */
+.window { position: absolute; left: 0; right: 0; top: 0; height: 520px; overflow: hidden;
+  background: linear-gradient(#3b2a6b 0%, #b24a7a 28%, #ff8a4c 58%, #ffc46b 80%, #ffe3a0 100%); border-bottom: 14px solid #8a4f22; }
+.window .sun { position: absolute; left: 50%; top: 330px; width: 220px; height: 220px; margin-left: -110px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6c8, #ffd36b 55%, rgba(255,180,80,0) 72%); }
+.window .roofs { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 200px; fill: #4a2a3d; }
+.window .roofs .lit rect { fill: #ffd76a; animation: flick 4s infinite; }
+.window .roofs .lit rect:nth-child(2n) { animation-delay: -1.7s; }
+.window .mullion { position: absolute; background: #8a4f22; box-shadow: 0 0 0 3px rgba(0,0,0,.15); }
+.window .mullion.v { left: 50%; top: 0; bottom: 0; width: 14px; margin-left: -7px; }
+.window .mullion.h { left: 0; right: 0; top: 230px; height: 10px; opacity: .0; }
+.sill { position: absolute; left: 0; right: 0; top: 520px; height: 22px; background: linear-gradient(#c17a3d, #6b3a17); box-shadow: 0 8px 14px rgba(0,0,0,.25); }
+@keyframes flick { 0%,100% { opacity: 1; } 47% { opacity: .55; } 50% { opacity: 1; } }
+.lights { position: absolute; left: 0; right: 0; top: -12px; width: 100%; height: 60px; overflow: visible; }
+.lights .bulbs circle { fill: #ffe9a3; filter: drop-shadow(0 0 8px #ffd36b); animation: bulb 1.6s ease-in-out infinite; }
+.lights .bulbs circle:nth-child(2n) { fill: #ffb3d1; animation-delay: -.8s; }
+.lights .bulbs circle:nth-child(3n) { fill: #b8f0ff; animation-delay: -.4s; }
+@keyframes bulb { 50% { opacity: .55; } }
+
+/* ── Ultimul follower ── */
+.jar .follower { margin-top: 6px; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 16px; font-size: 18px; }
+.jar .follower b { max-width: 170px; }
+.follower { display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; border-radius: 99px; padding: 4px 16px 4px 6px; font: 700 22px Fredoka; box-shadow: var(--shadow); max-width: 430px; }
+.follower .fl-lbl { font-size: 14px; letter-spacing: 1px; color: var(--gold); white-space: nowrap; }
+.follower img, .follower .ini { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; display: grid; place-items: center; color: #fff; font-size: 18px; }
+.follower b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.follower.pop { animation: popIn .5s cubic-bezier(.2,1.6,.4,1); }
+
+/* ── Borcanul cu gifturi ── */
+.jar { position: absolute; right: 30px; top: 1330px; width: 190px; z-index: 7; text-align: center; }
+.jar-lid { width: 120px; height: 24px; margin: 0 auto -4px; border-radius: 8px; background: linear-gradient(#ff6b7d, #b3172a); border: 3px solid var(--ink); position: relative; z-index: 2; }
+.jar-glass { position: relative; height: 190px; border: 5px solid rgba(43,26,18,.85); border-radius: 26px 26px 34px 34px; background: rgba(255,255,255,.35); overflow: hidden; box-shadow: inset 0 -10px 20px rgba(255,255,255,.4), 0 8px 18px rgba(0,0,0,.3); }
+.jar-items { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 0; font-size: 26px; line-height: 1; }
+.jar-items span { width: 24px; height: 24px; display: inline-block; transform: rotate(var(--r)); }
+.jar-items span.new { animation: jarDrop .6s cubic-bezier(.3,1.4,.5,1); }
+.jar-shine { position: absolute; left: 16px; top: 14px; width: 18px; height: 120px; border-radius: 10px; background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,0)); }
+.jar-total { margin-top: 6px; display: inline-block; background: var(--panel); border: 3px solid var(--ink); border-radius: 99px; padding: 2px 14px; font: 700 26px Fredoka; }
+.jar-top { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 17px Fredoka; color: #fff; background: rgba(43,26,18,.85); border-radius: 99px; padding: 3px 10px 3px 4px; }
+.jar-top img, .jar-top .ini { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-size: 14px; color: #fff; }
+.jar-top span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.jar.bump { animation: wobble .4s 2; }
+@keyframes jarDrop { from { transform: translateY(-220px) rotate(0); } }
+
+/* ── Omul pictat stă pe scăunel lângă șevalet ── */
+.stool-fig { position: absolute; left: 4px; top: 4px; width: 140px; text-align: center; z-index: 3; animation: popIn .45s cubic-bezier(.2,1.6,.4,1); }
+.stool-fig .hd { position: relative; width: 104px; height: 104px; margin: 0 auto; border-radius: 50%; border: 5px solid #c8901f; background: #fff; overflow: hidden; z-index: 2; box-shadow: 0 0 0 4px var(--ink), 0 6px 0 rgba(0,0,0,.25); animation: idleSway 3s ease-in-out infinite; }
+.stool-fig .hd img, .stool-fig .hd .ini { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font: 700 46px Fredoka; color: #fff; }
+.stool-fig .tor { width: 86px; height: 44px; margin: -8px auto 0; border-radius: 30px 30px 10px 10px; border: 4px solid var(--ink); background: var(--paint); position: relative; z-index: 1; }
+.stool-fig .seat { width: 110px; height: 16px; margin: -4px auto 0; border-radius: 50%; background: linear-gradient(#c17a3d, #6b3a17); border: 3px solid var(--ink); position: relative; z-index: 2; }
+.stool-fig .stool-legs { display: flex; justify-content: center; gap: 26px; height: 30px; }
+.stool-fig .stool-legs i { display: block; width: 8px; height: 30px; background: #6b3a17; border-radius: 3px; }
+.stool-fig .nm { margin-top: -2px; font: 700 18px Fredoka; color: #fff; background: #d81b60; border-radius: 99px; padding: 1px 10px; display: inline-block; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -40,6 +40,13 @@ Al doilea personaj din proiect, separat de Vlad.exe, cu aceleași conexiuni la T
 
 Pragurile se schimbă din `.env` (vezi secțiunea 6).
 
+### Pe ecran mai sunt
+
+- **Scăunelul:** cel care e pictat acum stă pe un scăunel lângă șevalet, cu capul făcut din poza lui de profil.
+- **Borcanul cu gifturi** (dreapta jos): fiecare gift cade în borcan ca o iconiță (🌹 🍩 ❤️ …). Sub borcan apar totalul de monede al live-ului de azi și cel mai generos om (👑).
+- **Latest fan:** ultimul om care a dat follow, cu poza lui.
+- **Fereastra atelierului:** apus peste acoperișuri, cu luminițe deasupra Wall of Fame.
+
 ---
 
 ## 3. Ce se vede pe ecran (1080×1920)

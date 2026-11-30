@@ -15,6 +15,16 @@
     <div class="wallpaper"></div>
     <div class="floor"></div>
     <div class="lamp"></div>
+    <!-- fereastra mare a atelierului: apus peste acoperișuri -->
+    <div class="window">
+      <div class="sun"></div>
+      <svg class="roofs" viewBox="0 0 1080 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 200V120h60V90l30-30 30 30v30h70V70h40v50h60V100l50-40 50 40v20h80V60h20V40h30v20h20v60h70V95l40-35 40 35v25h60V80h50v40h80V100l35-30 35 30v100z"/>
+        <g class="lit"><rect x="215" y="90" width="10" height="14"/><rect x="420" y="95" width="10" height="14"/><rect x="590" y="70" width="10" height="14"/><rect x="760" y="100" width="10" height="14"/><rect x="900" y="95" width="10" height="14"/><rect x="1010" y="110" width="10" height="14"/></g>
+      </svg>
+      <div class="mullion v"></div><div class="mullion h"></div>
+    </div>
+    <div class="sill"></div>
   </div>
 
   <!-- Sus: nume + contoare + găleata de tap-tap -->
@@ -35,6 +45,10 @@
 
   <!-- Wall of Fame: ultimele portrete -->
   <section class="wall">
+    <svg class="lights" viewBox="0 0 1032 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 8 Q258 52 516 22 Q774 -6 1032 30" fill="none" stroke="#3a2412" stroke-width="3"/>
+      <g class="bulbs"><circle cx="70" cy="22" r="7"/><circle cx="170" cy="34" r="7"/><circle cx="270" cy="38" r="7"/><circle cx="370" cy="34" r="7"/><circle cx="470" cy="26" r="7"/><circle cx="570" cy="17" r="7"/><circle cx="670" cy="12" r="7"/><circle cx="770" cy="12" r="7"/><circle cx="870" cy="17" r="7"/><circle cx="970" cy="25" r="7"/></g>
+    </svg>
     <div class="wall-title">★ WALL OF FAME ★</div>
     <div id="wallFrames" class="wall-frames"></div>
   </section>
@@ -144,7 +158,17 @@
   <div id="bubble" class="bubble hidden"><span id="bubbleText"></span></div>
 
   <!-- Coada: oamenii care așteaptă să fie pictați -->
+  <!-- borcanul cu gifturile de azi -->
+  <div id="jar" class="jar">
+    <div class="jar-lid"></div>
+    <div class="jar-glass"><div id="jarItems" class="jar-items"></div><div class="jar-shine"></div></div>
+    <div class="jar-total">🪙 <b id="jarCoins">0</b></div>
+    <div id="jarTop" class="jar-top hidden"></div>
+    <div id="follower" class="follower hidden"><span class="fl-lbl">⭐ LATEST FAN</span><span id="followerAv"></span><b id="followerName"></b></div>
+  </div>
+
   <section class="queue">
+    <div id="stool" class="stool-fig hidden"><div class="hd" id="stoolHead"></div><div class="tor"></div><div class="seat"></div><div class="stool-legs"><i></i><i></i><i></i></div><div class="nm" id="stoolName"></div></div>
     <div class="queue-title">WAITING LINE <span id="qCount"></span></div>
     <div id="qPeople" class="q-people"></div>
   </section>
