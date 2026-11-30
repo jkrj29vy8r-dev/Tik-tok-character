@@ -35,6 +35,7 @@
     const t = s.tiktok || {};
     $('stTiktok').textContent = t.connected ? `TikTok: conectat (${t.via})` : (t.username ? 'TikTok: NECONECTAT' : 'TikTok: simulator');
     $('stTiktok').className = `st ${t.connected ? 'ok' : t.username ? 'bad' : ''}`;
+    renderDiag(t);
     $('stVoice').textContent = s.muted ? 'Voce: MUT' : s.voice ? 'Voce: Microsoft (EN)' : 'Voce: doar subtitrare';
     $('stVoice').className = `st ${s.muted ? 'bad' : s.voice ? 'ok' : ''}`;
     $('stQueue').textContent = `Coadă: ${s.queue.length}${s.paused ? ' (PAUZĂ)' : ''}`;
@@ -50,6 +51,26 @@
     s.queue.forEach((j) => rows.push(item(j, false, icon)));
     $('queue').innerHTML = rows.join('') || '<p class="mut">Nimeni la coadă. Overlay-ul pictează „community canvas” cu culorile din chat.</p>';
   }
+  // Diagnostic: de unde (nu) vin evenimentele din live
+  function renderDiag(t) {
+    const box = $('diag');
+    if (!t.username) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    const ago = t.last ? Math.round((Date.now() - t.last.at) / 1000) : null;
+    const lines = [];
+    lines.push(t.tikfinity
+      ? '✅ <b>TikFinity</b>: pornit și conectat la program'
+      : '❌ <b>TikFinity</b>: nu e pornit (deschide <b>aplicația TikFinity pentru Windows</b>, nu site-ul, și conecteaz-o la contul tău)');
+    lines.push(t.direct
+      ? '✅ <b>Conexiune directă</b>: conectat la live'
+      : `❌ <b>Conexiune directă</b>: ${esc(t.error || 'neconectat')}${t.euler ? '' : ' · fără cheie Euler (5-Pune-cheia-Euler.bat)'}`);
+    lines.push(t.last
+      ? `✅ <b>Ultimul eveniment din live</b>: „${esc(t.last.type)}” prin ${esc(t.last.via)}, acum ${ago} s`
+      : '❌ <b>Niciun eveniment din live încă</b> (nici tap-tap, nici chat, nici gifturi). Programul nu vede live-ul.');
+    box.innerHTML = lines.join('<br>');
+    box.classList.toggle('ok', Boolean(t.last && ago < 120));
+  }
+
   function item(j, cur, icon) {
     return `<div class="qi${cur ? ' cur' : ''}"><img src="${esc(j.person.avatar || '')}" alt="" onerror="this.style.visibility='hidden'"><b>${cur ? '🖌️ ' : ''}${esc(j.person.name)}</b><span>${icon[j.tier]}${j.count > 1 ? ` ×${j.count}` : ''}${j.free ? ' (gratuit)' : ''}</span>${cur ? '' : `<button data-up="${esc(j.id)}" title="mută în față">▲</button><button data-rm="${esc(j.id)}" title="scoate">✕</button>`}</div>`;
   }

@@ -36,6 +36,10 @@
   .log { height: 260px; overflow: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; background: #120d16; border-radius: 10px; padding: 8px; }
   .log .sp { color: #ffd1ea; }
   .preview iframe { width: 100%; aspect-ratio: 9/16; border: 1px solid var(--line); border-radius: 14px; background: #000; }
+  .diag { margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--bad); background: #2a1418; line-height: 1.6; }
+  .diag.ok { border-color: var(--ok); background: #13261a; }
+  .diag b { color: var(--gold); }
+  .hidden { display: none; }
   .tip { font-size: 13px; color: var(--mut); background: #1c1522; border-left: 3px solid var(--gold); padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
 </style>
 </head>
@@ -47,6 +51,7 @@
   <span id="stQueue" class="st">Coadă: 0</span>
   <button id="btnSim">Simulator: oprit</button>
 </header>
+<div id="diag" class="diag hidden"></div>
 <main>
   <div>
     <div class="card">

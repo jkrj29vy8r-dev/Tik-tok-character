@@ -78,21 +78,40 @@ if (simMode) {
 } else {
   const { startTikTok } = await import('../sources/tiktok.js');
   const { startTikFinity } = await import('../sources/tikfinity.js');
-  const st = { direct: false, tikfinity: false, error: null };
+  const st = { direct: false, tikfinity: false, error: null, last: null, tfLast: 0 };
   const update = () => {
     const via = st.tikfinity ? 'TikFinity' : st.direct ? 'direct' : null;
-    studio.tiktok = { connected: Boolean(via), via, username: config.tiktokUsername, error: st.error };
+    studio.tiktok = {
+      connected: Boolean(via), via, username: config.tiktokUsername, error: st.error,
+      tikfinity: st.tikfinity, direct: st.direct, last: st.last, euler: Boolean(config.eulerApiKey),
+    };
     studio.broadcastState();
   };
+  // Primul eveniment de fiecare fel apare în fereastra neagră: așa se vede clar dacă vine ceva din live.
+  const seen = new Set();
+  const fromLive = (via) => (e) => {
+    if (!seen.has(`${via}:${e.type}`)) {
+      seen.add(`${via}:${e.type}`);
+      log.info(`[live] ✓ primesc „${e.type}” prin ${via}`);
+    }
+    st.last = { type: e.type, via, at: Date.now() };
+    if (via === 'TikFinity') st.tfLast = Date.now();
+    studio.handle(e);
+    if (e.type === 'gift' || !lastPush || Date.now() - lastPush > 3000) { lastPush = Date.now(); update(); }
+  };
+  let lastPush = 0;
   update();
   const tf = startTikFinity({
     username: config.tiktokUsername, log,
-    onEvent: (e) => studio.handle(e),
+    onEvent: fromLive('TikFinity'),
     onStatus: (s) => { st.tikfinity = s.connected; update(); },
   });
+  const viaDirect = fromLive('direct');
   const direct = startTikTok({
     username: config.tiktokUsername, eulerApiKey: config.eulerApiKey, log,
-    onEvent: (e) => { if (!tf.connected) studio.handle(e); },
+    // Când TikFinity trimite evenimente, le ignorăm pe cele directe (ca să nu vină fiecare gift de două ori).
+    // Dacă TikFinity e deschis, dar nu trimite nimic de 30 de secunde, folosim conexiunea directă.
+    onEvent: (e) => { if (!tf.connected || Date.now() - st.tfLast > 30_000) viaDirect(e); },
     onStatus: (s) => { st.direct = s.connected; st.error = s.error || null; update(); },
   });
   tiktok = { stop() { tf.stop(); direct.stop(); } };
