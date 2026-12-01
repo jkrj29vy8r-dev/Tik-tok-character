@@ -45,7 +45,7 @@
     $('btnSim').classList.toggle('on', s.sim);
     $('btnSim').textContent = `Simulator: ${s.sim ? 'pornit' : 'oprit'}`;
     $('btnMute').textContent = s.muted ? '🔈 Pornește vocea' : '🔇 Mut';
-    const icon = { sketch: '🌹 schiță', tag: '💎 graffiti', portrait: '👑 portret', legend: '🌈 legendar' };
+    const icon = { sketch: '✏️ creion', color: '🎨 color', premium: '👑 premium', popart: '🌈 pop art', tag: '💎 graffiti', portrait: '👑 portret', legend: '🌈 legendar' };
     const rows = [];
     if (s.current) rows.push(item(s.current.job, true, icon));
     s.queue.forEach((j) => rows.push(item(j, false, icon)));

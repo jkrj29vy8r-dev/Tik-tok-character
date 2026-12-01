@@ -34,7 +34,7 @@
   function handle(m) {
     switch (m.kind) {
       case 'state': return renderState(m);
-      case 'wall': return renderWall(m.items || []);
+      case 'wall': return renderWall(m.items || [], m.master || null);
       case 'paint': return startPaint(m.job, m.durationMs, m.elapsedMs || 0);
       case 'paintDone': return paintDone(m.jobId, m.skipped);
       case 'speak': return speak(m);
@@ -73,6 +73,9 @@
   let paintHex = '#ff5fb7';
   let paintColor = 'rainbow';
   const RAINBOW = ['#ff3b4e', '#ff8a1f', '#ffd21f', '#2fd36a', '#2f7bff', '#9b4dff', '#ff5fb7'];
+  const TIER_ICON = { sketch: '✏️', color: '🎨', premium: '👑', popart: '🌈' };
+  const LOW = (t) => t === 'sketch' || t === 'color'; // sub premium: arătăm bara de progres
+  const isTop = (t) => t === 'popart' || t === 'legend';
   const mainColor = () => (paintColor === 'rainbow' ? pick(RAINBOW) : paintHex);
 
   // ── Sunete (sintetizate, fără fișiere) ──
@@ -146,22 +149,23 @@
     $('paintedToday').textContent = s.paintedToday ?? 0;
     $('bucketFill').style.width = `${Math.min(100, (s.bucket / s.goal) * 100)}%`;
     $('bucketTxt').textContent = `${s.bucket}/${s.goal}`;
-    $('mTag').textContent = `${s.tiers.tag}🪙`;
-    $('mPortrait').textContent = `${s.tiers.portrait}🪙`;
-    $('mLegend').textContent = `${s.tiers.legend}🪙`;
+    $('mColor').textContent = `${s.tiers.color}🪙`;
+    $('mPremium').textContent = `${s.tiers.premium}🪙`;
+    $('mPopart').textContent = `${s.tiers.popart}🪙`;
     if (s.color) setPaint(s.color, s.colorHex);
     renderQueue(s.queue || []);
     renderJar(s.session);
-    if (s.current) $('stoolBar').innerHTML = s.current.job.tier === 'sketch' || s.current.job.tier === 'tag' ? progressBar(s.current.progress) : '';
+    if (s.current) $('stoolBar').innerHTML = LOW(s.current.job.tier) ? progressBar(s.current.progress) : '';
     renderFollower(s.latestFollower);
     // Overlay-ul a fost deschis în mijlocul unei picturi: continuăm de unde a rămas.
     if (s.current && s.current.job.id !== job?.id) startPaint(s.current.job, s.current.durationMs, s.current.elapsedMs);
     if (!s.current && job && !job.done) paintDone(job.id, true);
     // nume pe pereți (miniaturile vin separat)
-    const ids = (s.wall || []).map((w) => w.id).join(',');
-    if (ids !== wallItems.map((w) => w.id).join(',')) {
-      const byId = new Map(wallItems.map((w) => [w.id, w]));
-      renderWall((s.wall || []).map((w) => ({ ...w, thumb: byId.get(w.id)?.thumb || null })));
+    const ids = [...(s.wall || []).map((w) => w.id), s.master?.id].join(',');
+    if (ids !== [...wallItems.map((w) => w.id), masterItem?.id].join(',')) {
+      const byId = new Map([...wallItems, masterItem].filter(Boolean).map((w) => [w.id, w]));
+      const keep = (w) => (w ? { ...w, thumb: byId.get(w.id)?.thumb || null } : null);
+      renderWall((s.wall || []).map(keep), keep(s.master));
     }
   }
 
@@ -204,8 +208,8 @@
         walk(el);
       }
       el.className = `qp t-${j.tier}${i === 0 ? ' first' : ''}${el.classList.contains('walk') ? ' walk' : ''}`;
-      const icon = { sketch: '🌹', tag: '💎', portrait: '👑', legend: '🌈' }[j.tier];
-      const pr = j.tier === 'sketch' || j.tier === 'tag' ? j.progress : null;
+      const icon = TIER_ICON[j.tier] || '✏️';
+      const pr = LOW(j.tier) ? j.progress : null;
       const sig = `${j.person.avatar}|${j.person.name}|${j.tier}|${pr?.n}`;
       if (el.dataset.sig !== sig) {
         el.dataset.sig = sig;
@@ -267,19 +271,25 @@
     $('follower').classList.remove('pop'); void $('follower').offsetWidth; $('follower').classList.add('pop');
   }
 
-  // ── Wall of Fame ──
-  function renderWall(items) {
+  // ── Wall of Fame (+ „Masterpiece of the day”, rama mare din mijloc) ──
+  let masterItem = null;
+  function frameHtml(w, cls) {
+    return `<div class="wf ${cls}" data-id="${esc(w.id)}"><div class="fr">${w.thumb ? `<img src="${w.thumb}" alt="">` : '<canvas width="200" height="200"></canvas>'}</div><span class="nm">${esc(w.name)}</span></div>`;
+  }
+  function renderWall(items, master = masterItem) {
     wallItems = items.slice(0, 6);
+    masterItem = master || null;
     const box = $('wallFrames');
-    const html = [];
-    for (let i = 0; i < 6; i += 1) {
+    const slots = masterItem ? 4 : 6; // rama mare ocupă locul a două rame mici
+    const small = [];
+    for (let i = 0; i < slots; i += 1) {
       const w = wallItems[i];
-      if (!w) { html.push('<div class="wf empty"><div class="fr">🖼️</div><span class="nm">&nbsp;</span></div>'); continue; }
-      html.push(`<div class="wf ${w.tier === 'legend' ? 'legend' : ''}" data-id="${esc(w.id)}"><div class="fr">${w.thumb ? `<img src="${w.thumb}" alt="">` : '<canvas width="200" height="200"></canvas>'}</div><span class="nm">${esc(w.name)}</span></div>`);
+      small.push(w ? frameHtml(w, isTop(w.tier) ? 'legend' : '') : '<div class="wf empty"><div class="fr">🖼️</div><span class="nm">&nbsp;</span></div>');
     }
-    box.innerHTML = html.join('');
+    if (masterItem) small.splice(Math.floor(slots / 2), 0, frameHtml(masterItem, 'master legend'));
+    box.innerHTML = small.join('');
     // Fără miniatură salvată: o pictăm repede din poza de profil.
-    wallItems.forEach((w) => {
+    [...wallItems.slice(0, slots), masterItem].filter(Boolean).forEach((w) => {
       if (w.thumb) return;
       const c = box.querySelector(`.wf[data-id="${CSS.escape(w.id)}"] canvas`);
       if (c) quickPortrait(c, w).catch(() => {});
@@ -321,16 +331,15 @@
     $('stool').classList.remove('hidden');
     $('stoolHead').innerHTML = avatarHtml(j.person);
     $('stoolName').textContent = j.person.name;
-    $('stoolBar').innerHTML = j.tier === 'sketch' || j.tier === 'tag' ? progressBar(lastState?.current?.progress) : '';
+    $('stoolBar').innerHTML = LOW(j.tier) ? progressBar(lastState?.current?.progress) : '';
     cat.classList.add('painting');
-    cat.classList.toggle('spray', j.tier === 'tag');
-    if (j.tier === 'legend' || j.tier === 'portrait') {
+    if (j.tier === 'popart' || j.tier === 'premium') {
       catWrap.classList.remove('hype');
       void catWrap.offsetWidth;
       catWrap.classList.add('hype');
-      if (j.tier === 'legend') { SFX.legend(); confetti(60); } else SFX.upgrade();
+      if (j.tier === 'popart') { SFX.legend(); confetti(60); } else SFX.upgrade();
     }
-    const fn = { sketch: paintSketch, tag: paintTag, portrait: paintPortrait, legend: paintPortrait }[j.tier] || paintSketch;
+    const fn = { sketch: paintPencil, color: paintPortrait, premium: paintPortrait, popart: paintPopArt }[j.tier] || paintPencil;
     fn(job).catch((err) => console.error(err));
   }
 
@@ -351,13 +360,18 @@
     catWrap.classList.remove('proud');
     void catWrap.offsetWidth;
     catWrap.classList.add('proud');
-    if (j.tier === 'portrait' || j.tier === 'legend') {
+    if (j.tier === 'premium' || j.tier === 'popart') {
       board.classList.add('framed');
-      if (j.tier === 'legend') board.classList.add('legend');
-      plate(j.tier === 'legend' ? `🏆 MASTERPIECE · ${j.person.name}` : `Portrait of ${j.person.name}`);
-      j.tier === 'legend' ? (SFX.legend(), confetti(120)) : (SFX.fanfare(), confetti(40));
+      if (j.tier === 'popart') board.classList.add('legend');
+      plate(j.tier === 'popart' ? `🏆 MASTERPIECE OF THE DAY · ${j.person.name}` : `Portrait of ${j.person.name}`);
+      j.tier === 'popart' ? (SFX.legend(), confetti(120)) : (SFX.fanfare(), confetti(40));
       sendThumb(j);
+    } else if (j.tier === 'color') {
+      board.classList.add('framed', 'wood');
+      plate(`${j.person.name} 🎨`);
+      SFX.ding();
     } else {
+      plate(j.free ? `free sketch · ${j.person.name}` : `${j.person.name} ✏️`, true);
       SFX.ding();
     }
     scheduleIdle(j.tier === 'sketch' ? 4500 : 7000);
@@ -377,8 +391,8 @@
       c.getContext('2d').drawImage(art, 0, 0, 220, 220);
       const url = c.toDataURL('image/jpeg', 0.82);
       send({ type: 'thumb', jobId: j.id, dataUrl: url });
-      const w = wallItems.find((x) => x.id === j.id);
-      if (w) { w.thumb = url; renderWall(wallItems); }
+      const w = wallItems.find((x) => x.id === j.id) || (masterItem?.id === j.id ? masterItem : null);
+      if (w) { w.thumb = url; renderWall(wallItems, masterItem); }
     } catch (err) { console.warn('thumb', err); }
   }
 
@@ -446,23 +460,6 @@
     gg: (c) => [{ text: 'GG', size: 260, fill: c || '#2f7bff' }, { d: starPath(470, 180, 50, 22, 5), fill: '#ffd21f' }],
     splat: (c) => [{ d: blobPath(300, 290, 170, 14), fill: c || pick(RAINBOW) }, { d: starPath(300, 290, 90, 40, 5), fill: '#fff' }],
   };
-  function giftDoodle(name) {
-    const n = String(name || '').toLowerCase();
-    if (/rose|trandafir/.test(n)) return 'rose';
-    if (/heart|love|inim/.test(n)) return 'heart';
-    if (/ice ?cream/.test(n)) return 'icecream';
-    if (/do(ugh)?nut|gogo/.test(n)) return 'donut';
-    if (/^gg$|gg\b/.test(n)) return 'gg';
-    if (/tiktok|music|note/.test(n)) return 'note';
-    if (/crown|king|queen/.test(n)) return 'crown';
-    if (/star|galaxy|universe/.test(n)) return 'star';
-    if (/sun/.test(n)) return 'sun';
-    if (/flower|perfume|bouquet|tulip|sunflower/.test(n)) return 'flower';
-    if (/rainbow/.test(n)) return 'rainbow';
-    if (/splash/.test(n)) return 'splat';
-    return pick(['star', 'flower', 'heart', 'sun', 'crown', 'icecream']);
-  }
-
   function svgEl(tag, attrs, parent = doodle) {
     const el = document.createElementNS(SVGNS, tag);
     for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) el.setAttribute(k, v);
@@ -498,137 +495,7 @@
     return g;
   }
 
-  async function paintSketch(j) {
-    const kind = giftDoodle(j.gift);
-    const col = j.color && j.color !== 'rainbow' ? paintHex : null;
-    const span = j.dur * 0.75 - (performance.now() - j.t0);
-    const shapes = DOODLES[kind](col);
-    const main = svgEl('g', {});
-    if (j.count >= 5) {
-      // buchet: două copii mici în spate
-      const l = svgEl('g', { transform: 'translate(40 120) scale(.42) rotate(-12 300 300)' }, main);
-      const r = svgEl('g', { transform: 'translate(320 120) scale(.42) rotate(12 300 300)' }, main);
-      drawShapes(DOODLES[kind](col), l, { start: span * 0.45, span: span * 0.5 });
-      drawShapes(DOODLES[kind](col), r, { start: span * 0.5, span: span * 0.45 });
-    }
-    drawShapes(shapes, svgEl('g', { transform: 'translate(0 -20)' }, main), { start: 0, span: Math.max(1500, span * 0.75) });
-    if (j.count > 1) {
-      const b = svgEl('g', { transform: 'translate(500 90) rotate(12)' });
-      svgEl('circle', { r: 58, fill: '#d81b60', stroke: '#2b1a12', 'stroke-width': 6 }, b);
-      const t = svgEl('text', { y: 16, 'text-anchor': 'middle', 'font-family': 'Fredoka', 'font-weight': 700, 'font-size': j.count > 99 ? 34 : 44, fill: '#fff' }, b);
-      t.textContent = `×${j.count}`;
-      b.style.opacity = 0;
-      b.style.transition = 'opacity .4s';
-      setTimeout(() => { b.style.opacity = 1; SFX.pop(); }, span * 0.3);
-    }
-    signature(j.free ? `free sketch for ${j.person.name}` : `for ${j.person.name}`, span * 0.78);
-    brushFollow(j, span);
-  }
-
-  function signature(text, at) {
-    const t = svgEl('text', { x: 300, y: 568, 'text-anchor': 'middle', 'font-family': '"Permanent Marker", cursive', 'font-size': 40, fill: '#2b1a12', opacity: 0 });
-    t.textContent = text.length > 26 ? `${text.slice(0, 25)}…` : text;
-    t.style.transition = 'opacity .5s';
-    setTimeout(() => { t.setAttribute('opacity', 1); }, Math.max(0, at));
-    const m = svgEl('text', { x: 585, y: 592, 'text-anchor': 'end', 'font-family': '"Permanent Marker", cursive', 'font-size': 18, fill: '#7a3d12', opacity: 0.8 });
-    m.textContent = '~ Meowcasso';
-  }
-
-  // pensula urmărește aproximativ desenul
-  function brushFollow(j, span) {
-    const t0 = performance.now();
-    const loop = () => {
-      if (!alive(j)) return;
-      const p = (performance.now() - t0) / Math.max(1, span);
-      if (p > 1) { brush.classList.add('hidden'); return; }
-      const a = p * Math.PI * 6;
-      moveBrush(300 + Math.cos(a) * 150 * (1 - p * 0.4), 290 + Math.sin(a * 1.3) * 150 * (1 - p * 0.3));
-      raf = requestAnimationFrame(loop);
-    };
-    loop();
-  }
-
-  // ---------- GRAFFITI (10+ monede): numele pe perete ----------
-  async function paintTag(j) {
-    await document.fonts?.load?.('80px "Sedgwick Ave Display"').catch(() => {});
-    if (!alive(j)) return;
-    const span = j.dur * 0.85 - (performance.now() - j.t0);
-    const name = j.person.name.toUpperCase();
-    const size = Math.max(70, Math.min(170, 1150 / Math.max(3, name.length)));
-    const hueA = Math.floor(rnd(0, 360));
-    const colA = paintColor === 'rainbow' ? `hsl(${hueA} 100% 60%)` : paintHex;
-    const colB = `hsl(${(hueA + 70) % 360} 100% 58%)`;
-    const defs = svgEl('defs', {});
-    const gid = `g${Date.now()}`;
-    const lg = svgEl('linearGradient', { id: gid, x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
-    svgEl('stop', { offset: 0, 'stop-color': colA }, lg);
-    svgEl('stop', { offset: 0.5, 'stop-color': '#ffffff' }, lg);
-    svgEl('stop', { offset: 1, 'stop-color': colB }, lg);
-    // umbra + textul
-    const shadow = svgEl('text', { x: 312, y: 352, 'text-anchor': 'middle', 'font-family': '"Sedgwick Ave Display", "Permanent Marker", cursive', 'font-size': size, fill: '#111', opacity: 0, transform: 'rotate(-6 300 320)' });
-    shadow.textContent = name;
-    const txt = svgEl('text', { x: 300, y: 340, 'text-anchor': 'middle', 'font-family': '"Sedgwick Ave Display", "Permanent Marker", cursive', 'font-size': size,
-      fill: `url(#${gid})`, 'fill-opacity': 0, stroke: '#111', 'stroke-width': 9, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'stroke-dasharray': 4000, 'stroke-dashoffset': 4000, transform: 'rotate(-6 300 320)' });
-    txt.textContent = name;
-    const fitW = 560;
-    try { if (txt.getComputedTextLength() > fitW) { txt.setAttribute('textLength', fitW); txt.setAttribute('lengthAdjust', 'spacingAndGlyphs'); shadow.setAttribute('textLength', fitW); shadow.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch { /* */ }
-    txt.style.transition = `stroke-dashoffset ${span * 0.45}ms linear, fill-opacity 600ms ease ${span * 0.45}ms`;
-    shadow.style.transition = `opacity 400ms ease ${span * 0.42}ms`;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      txt.setAttribute('stroke-dashoffset', 0);
-      txt.setAttribute('fill-opacity', 1);
-      shadow.setAttribute('opacity', 0.55);
-    }));
-    // spray
-    const sprayEvery = setInterval(() => { if (!alive(j)) clearInterval(sprayEvery); else SFX.spray(); }, 900);
-    setTimeout(() => clearInterval(sprayEvery), span * 0.5);
-    // picături care curg
-    setTimeout(() => {
-      if (!alive(j)) return;
-      for (let i = 0; i < 9; i += 1) {
-        const x = 300 + rnd(-fitW / 2.4, fitW / 2.4);
-        const y = 330 + rnd(0, 20);
-        const r = svgEl('rect', { x, y, width: rnd(7, 13), height: 0, rx: 6, fill: i % 2 ? colA : colB, transform: 'rotate(-6 300 320)' });
-        r.style.transition = `height ${rnd(900, 1800)}ms ease-in`;
-        requestAnimationFrame(() => r.setAttribute('height', rnd(30, 120)));
-      }
-    }, span * 0.52);
-    // spray dots + stele + coroana
-    setTimeout(() => {
-      if (!alive(j)) return;
-      for (let i = 0; i < 60; i += 1) {
-        const a = rnd(0, Math.PI * 2);
-        const d = rnd(150, 290);
-        svgEl('circle', { cx: 300 + Math.cos(a) * d, cy: 310 + Math.sin(a) * d * 0.7, r: rnd(2, 7), fill: pick([colA, colB, '#fff']), opacity: rnd(0.5, 1) });
-      }
-      drawShapes([{ d: 'M230 150 L215 70 L260 110 L300 50 L340 110 L385 70 L370 150 Z', fill: '#ffd21f', w: 8 }], svgEl('g', {}), { span: 900 });
-      drawShapes([{ d: starPath(90, 110, 40, 16, 5), fill: '#fff' }, { d: starPath(520, 480, 34, 14, 5), fill: '#fff' }, { d: starPath(520, 120, 26, 10, 4), fill: colA }], svgEl('g', {}), { start: 300, span: 900 });
-      SFX.pop();
-    }, span * 0.62);
-    signatureTag(span * 0.8);
-    sprayFollow(j, span * 0.5, size);
-  }
-
-  function signatureTag(at) {
-    const t = svgEl('text', { x: 560, y: 560, 'text-anchor': 'end', 'font-family': '"Permanent Marker", cursive', 'font-size': 26, fill: '#fff', opacity: 0, transform: 'rotate(-4 560 560)' });
-    t.textContent = 'tagged by Meowcasso 🐾';
-    t.style.transition = 'opacity .5s';
-    setTimeout(() => t.setAttribute('opacity', 1), at);
-  }
-
-  function sprayFollow(j, span) {
-    const t0 = performance.now();
-    const loop = () => {
-      if (!alive(j)) return;
-      const p = (performance.now() - t0) / span;
-      if (p > 1) { brush.classList.add('hidden'); return; }
-      moveBrush(40 + p * 520, 300 + Math.sin(p * 40) * 50);
-      raf = requestAnimationFrame(loop);
-    };
-    loop();
-  }
-
-  // ---------- PORTRETUL (100+ monede): poza de profil, pictată cu pensula ----------
+  // ---------- PORTRETELE: poza de profil (creion, color, premium, pop art) ----------
   function loadImage(src, timeout = 6000) {
     return new Promise((resolve, reject) => {
       if (!src) { reject(new Error('fără poză')); return; }
@@ -764,9 +631,10 @@
   async function paintPortrait(j) {
     const img = await sourceFor(j.person);
     if (!alive(j)) return;
+    const q = j.tier === 'color' ? 0.6 : 1; // color: mai puține tușe, mai repede; premium: toate detaliile
     let built;
-    try { built = buildStrokes(img, W); } catch {
-      built = buildStrokes(await loadImage(`data:image/svg+xml,${encodeURIComponent(fallbackSvg(j.person.name))}`), W);
+    try { built = buildStrokes(img, W, q); } catch {
+      built = buildStrokes(await loadImage(`data:image/svg+xml,${encodeURIComponent(fallbackSvg(j.person.name))}`), W, q);
     }
     const { strokes, avg } = built;
     const buffer = document.createElement('canvas');
@@ -807,6 +675,204 @@
       vignette(actx, W);
     };
     loop();
+  }
+
+  /** Animație comună: desenează tușele pe un buffer, apoi „glazura” finală. */
+  function animate(j, { buffer, strokes, draw, glaze, strokeEnd = 0.8, glazeEnd = 0.93, sfx = SFX.swish }) {
+    const bctx = buffer.getContext('2d');
+    let drawn = 0;
+    let lastSfx = 0;
+    const loop = () => {
+      if (!alive(j)) return;
+      const p = progress(j);
+      const ps = Math.min(1, p / strokeEnd);
+      const target = Math.floor(strokes.length * (1 - (1 - ps) ** 1.6));
+      while (drawn < target) draw(bctx, strokes[drawn++]);
+      actx.drawImage(buffer, 0, 0);
+      if (p <= strokeEnd) {
+        const st = strokes[Math.max(0, drawn - 1)];
+        if (st) moveBrush((st.x / W) * 600, (st.y / W) * 600);
+        if (performance.now() - lastSfx > 650) { lastSfx = performance.now(); sfx(); }
+      } else {
+        brush.classList.add('hidden');
+        const pg = Math.min(1, (p - strokeEnd) / (glazeEnd - strokeEnd));
+        glaze(actx, pg);
+        if (pg >= 1) return;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    j.finish = () => {
+      while (drawn < strokes.length) draw(bctx, strokes[drawn++]);
+      actx.drawImage(buffer, 0, 0);
+      glaze(actx, 1);
+    };
+    loop();
+  }
+
+  function luminance(img, N) {
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    drawCover(x, img, N);
+    const d = x.getImageData(0, 0, N, N).data;
+    const L = new Float32Array(N * N);
+    for (let i = 0; i < N * N; i += 1) L[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    return L;
+  }
+
+  // ✏️ 1 monedă: schiță în creion, alb-negru (hașuri pe zonele întunecate + contururi)
+  function buildPencil(img, out) {
+    const N = 160;
+    const L = luminance(img, N);
+    const sc = out / N;
+    const at = (x, y) => L[Math.max(0, Math.min(N - 1, y | 0)) * N + Math.max(0, Math.min(N - 1, x | 0))];
+    const strokes = [];
+    const hatch = (n, angle, minDark, alpha) => {
+      for (let k = 0; k < n; k += 1) {
+        const x = rnd(0, N - 1); const y = rnd(0, N - 1);
+        const dark = 1 - at(x, y) / 255;
+        if (dark < minDark || Math.random() > dark ** 1.2) continue;
+        strokes.push({ x: x * sc, y: y * sc, a: angle + rnd(-0.12, 0.12), len: rnd(14, 30) * (out / 720), w: rnd(1.2, 2.2) * (out / 720), al: alpha * (0.4 + dark), c: '#2a2a33' });
+      }
+    };
+    hatch(4200, -Math.PI / 4, 0.18, 0.24);
+    hatch(2400, Math.PI / 4, 0.55, 0.24);
+    for (let k = 0; k < 2600; k += 1) { // contururi: ochi, gură, păr
+      const x = rnd(1, N - 2); const y = rnd(1, N - 2);
+      const gx = at(x + 1, y) - at(x - 1, y); const gy = at(x, y + 1) - at(x, y - 1);
+      const g = Math.hypot(gx, gy);
+      if (g < 22) continue;
+      strokes.push({ x: x * sc, y: y * sc, a: Math.atan2(gy, gx) + Math.PI / 2, len: rnd(8, 16) * (out / 720), w: rnd(1.6, 2.8) * (out / 720), al: Math.min(0.85, g / 90), c: '#16161c' });
+    }
+    // în ordinea în care desenează un om: întâi contururile, apoi umbrele
+    strokes.sort((a, b) => (b.c === '#16161c') - (a.c === '#16161c') || Math.random() - 0.5);
+    return strokes;
+  }
+  function drawLine(ctx, s) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.a);
+    ctx.globalAlpha = s.al;
+    ctx.strokeStyle = s.c;
+    ctx.lineWidth = s.w;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-s.len / 2, 0);
+    ctx.lineTo(s.len / 2, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function paperTexture(ctx, size) {
+    ctx.fillStyle = '#fbf8f0';
+    ctx.fillRect(0, 0, size, size);
+    ctx.save();
+    for (let i = 0; i < 1400; i += 1) {
+      ctx.globalAlpha = rnd(0.02, 0.06);
+      ctx.fillStyle = Math.random() < 0.5 ? '#c9b99a' : '#ffffff';
+      ctx.fillRect(rnd(0, size), rnd(0, size), rnd(1, 3), rnd(1, 3));
+    }
+    ctx.restore();
+  }
+  function pencilGlaze(ctx, img, size, a) {
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.filter = 'grayscale(1) contrast(1.35) brightness(1.12)';
+    const s = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+    ctx.drawImage(img, ((img.naturalWidth || img.width) - s) / 2, ((img.naturalHeight || img.height) - s) / 2, s, s, 0, 0, size, size);
+    ctx.restore();
+  }
+
+  async function paintPencil(j) {
+    const img = await sourceFor(j.person);
+    if (!alive(j)) return;
+    let strokes;
+    try { strokes = buildPencil(img, W); } catch { strokes = buildPencil(await loadImage(`data:image/svg+xml,${encodeURIComponent(fallbackSvg(j.person.name))}`), W); }
+    const buffer = document.createElement('canvas');
+    buffer.width = buffer.height = W;
+    paperTexture(buffer.getContext('2d'), W);
+    actx.drawImage(buffer, 0, 0);
+    animate(j, {
+      buffer, strokes, draw: drawLine, strokeEnd: 0.78, glazeEnd: 0.9,
+      sfx: () => noise(0.18, { type: 'highpass', freq: 5000, gain: 0.03, attack: 0.03 }),
+      glaze: (ctx, pg) => {
+        pencilGlaze(ctx, img, W, 0.42 * pg);
+        if (pg >= 1) { // semnătura
+          ctx.save();
+          ctx.font = '34px "Permanent Marker", cursive';
+          ctx.fillStyle = '#2a2a33';
+          ctx.textAlign = 'right';
+          ctx.fillText('~ Meowcasso', W - 24, 52);
+          ctx.restore();
+        }
+      },
+    });
+  }
+
+  // 🌈 299+: POP ART ×4 — poza de 4 ori, în culori neon diferite
+  const POP = [
+    ['#2b0b3f', '#ff4fa3', '#ffe14d'],
+    ['#14213d', '#ff7a1a', '#7cf7ff'],
+    ['#1b1b1b', '#9b4dff', '#b6ff5c'],
+    ['#3a0ca3', '#1fd3a5', '#ff9de1'],
+  ];
+  function posterize(img, N, pal) {
+    const L = luminance(img, N);
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const x = c.getContext('2d');
+    const out = x.createImageData(N, N);
+    const rgb = pal.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < N * N; i += 1) {
+      const band = L[i] < 85 ? 0 : L[i] < 165 ? 1 : 2;
+      const [r, g, b] = rgb[band];
+      out.data[i * 4] = r; out.data[i * 4 + 1] = g; out.data[i * 4 + 2] = b; out.data[i * 4 + 3] = 255;
+    }
+    x.putImageData(out, 0, 0);
+    return c;
+  }
+  function halftone(ctx, x0, y0, size) {
+    ctx.save();
+    ctx.globalAlpha = 0.13;
+    ctx.fillStyle = '#000';
+    for (let y = y0 + 6; y < y0 + size; y += 12) {
+      for (let x = x0 + ((y / 12) % 2 ? 6 : 0) + 6; x < x0 + size; x += 12) { ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  async function paintPopArt(j) {
+    const img = await sourceFor(j.person);
+    if (!alive(j)) return;
+    const half = W / 2;
+    const panels = POP.map((pal) => posterize(img, 180, pal));
+    const strokes = [];
+    panels.forEach((pc, k) => {
+      const ox = (k % 2) * half; const oy = Math.floor(k / 2) * half;
+      const b = buildStrokes(pc, half, 0.42);
+      for (const st of b.strokes) { st.x += ox; st.y += oy; st.w *= 1.4; st.len *= 1.3; strokes.push(st); }
+    });
+    const buffer = document.createElement('canvas');
+    buffer.width = buffer.height = W;
+    const bctx = buffer.getContext('2d');
+    POP.forEach((pal, k) => { bctx.fillStyle = pal[2]; bctx.fillRect((k % 2) * half, Math.floor(k / 2) * half, half, half); });
+    actx.drawImage(buffer, 0, 0);
+    animate(j, {
+      buffer, strokes, draw: drawStroke, strokeEnd: 0.74, glazeEnd: 0.88,
+      glaze: (ctx, pg) => {
+        ctx.save();
+        ctx.globalAlpha = 0.85 * pg;
+        ctx.imageSmoothingEnabled = true;
+        panels.forEach((pc, k) => ctx.drawImage(pc, (k % 2) * half, Math.floor(k / 2) * half, half, half));
+        ctx.restore();
+        if (pg >= 1) {
+          panels.forEach((_, k) => halftone(ctx, (k % 2) * half, Math.floor(k / 2) * half, half));
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(half - 5, 0, 10, W);
+          ctx.fillRect(0, half - 5, W, 10);
+        }
+      },
+    });
   }
 
   /** Portret rapid (fără animație) pentru ramele de pe perete. */

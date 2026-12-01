@@ -21,7 +21,7 @@ Toate respectă regulile TikTok: Vlad reacționează la gifturi, dar nu le cere.
 
 **Conceptul complet (personalitate, strategie, formate de live, riscuri): [CHARACTER.md](CHARACTER.md)**
 
-> 🎨🐱 **Personaj nou: Meowcasso, pisica-pictor.** Pictează pe ecran oamenii care trimit gifturi: schiță pentru un trandafir, numele în graffiti de la 10 monede, poza de profil pictată și agățată pe Wall of Fame la 30 de monede (se adună și din trandafiri). Vorbește în engleză, cu voce hype. Pornești cu `6-Pictor-TEST.bat` / `7-Pictor-LIVE.bat`. **Tot conceptul: [PICTOR.md](PICTOR.md)**
+> 🎨🐱 **Personaj nou: Meowcasso, pisica-pictor.** Pictează pe ecran oamenii care trimit gifturi: poza de profil a fiecăruia: schiță în creion de la 1 monedă, color de la 10, portret premium pe Wall of Fame de la 99 (se adună și din trandafiri), pop art ×4 de la 299. Vorbește în engleză, cu voce hype. Pornești cu `6-Pictor-TEST.bat` / `7-Pictor-LIVE.bat`. **Tot conceptul: [PICTOR.md](PICTOR.md)**
 
 ---
 

@@ -106,11 +106,11 @@ body { font-family: Fredoka, 'Segoe UI', sans-serif; color: var(--ink); }
 .ledge { position: absolute; left: 0; right: 0; top: 520px; height: 26px; background: linear-gradient(var(--wood), var(--wood-d)); border-radius: 6px; box-shadow: 0 6px 10px rgba(0,0,0,.35); }
 .board { position: absolute; left: 10px; top: 0; width: 520px; height: 520px; padding: 10px; background: #fff; border-radius: 4px; box-shadow: 0 14px 30px rgba(0,0,0,.4); transition: padding .5s, background .5s; }
 .paper { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 2px; background: #fffdf7; }
-.board.mode-sketch .paper, .board.mode-idle .paper { background: #fffdf5 repeating-linear-gradient(0deg, transparent 0 34px, rgba(80,140,255,.12) 34px 36px); }
+.board.mode-idle .paper { background: #fffdf5 repeating-linear-gradient(0deg, transparent 0 34px, rgba(80,140,255,.12) 34px 36px); }
 .board.mode-tag .paper { background-color: #b5523a;
   background-image: linear-gradient(335deg, rgba(0,0,0,.15) 23px, transparent 23px), linear-gradient(155deg, rgba(255,255,255,.06) 23px, transparent 23px), linear-gradient(335deg, rgba(0,0,0,.15) 23px, transparent 23px), linear-gradient(155deg, rgba(255,255,255,.06) 23px, transparent 23px);
   background-size: 58px 58px; background-position: 0 2px, 4px 35px, 29px 31px, 34px 6px; }
-.board.mode-portrait .paper, .board.mode-legend .paper { background: #f3ead8; }
+.board.mode-color .paper, .board.mode-premium .paper, .board.mode-popart .paper { background: #f3ead8; }
 .board.framed { padding: 26px; background: linear-gradient(135deg, #fbe39a, #c8901f 35%, #f6d06b 55%, #a8740f 80%, #f8dc84); box-shadow: 0 14px 30px rgba(0,0,0,.45), inset 0 0 0 5px #7a5208, inset 0 0 0 9px #f8dc84; }
 .board.framed.legend { background: conic-gradient(from var(--a, 0deg), #ff3b4e, #ffd21f, #2fd36a, #2f7bff, #9b4dff, #ff3b4e); animation: spinFrame 3s linear infinite, legendGlow 1.2s ease-in-out infinite; }
 @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
@@ -183,10 +183,10 @@ body { font-family: Fredoka, 'Segoe UI', sans-serif; color: var(--ink); }
 .qp:not(.walk) .hd { animation: idleSway 2.6s ease-in-out infinite; }
 .qp .nm { margin-top: 2px; font: 700 19px Fredoka; color: #fff; background: rgba(43,26,18,.85); border-radius: 99px; padding: 1px 8px; display: inline-block; max-width: 118px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qp.t-sketch .tor { background: #ffd1dc; }
-.qp.t-tag .tor { background: #b7f0ff; }
-.qp.t-portrait .tor { background: linear-gradient(#fff3c4, #f2b632); }
-.qp.t-legend .tor { background: linear-gradient(90deg, #ff3b4e, #ffd21f, #2fd36a, #2f7bff, #9b4dff); }
-.qp.t-legend .hd, .qp.t-portrait .hd { border-color: #c8901f; }
+.qp.t-color .tor { background: #b7f0ff; }
+.qp.t-premium .tor { background: linear-gradient(#fff3c4, #f2b632); }
+.qp.t-popart .tor { background: linear-gradient(90deg, #ff3b4e, #ffd21f, #2fd36a, #2f7bff, #9b4dff); }
+.qp.t-popart .hd, .qp.t-premium .hd { border-color: #c8901f; }
 .qp.first::before { content: 'NEXT!'; position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font: 700 18px Fredoka; color: #fff; background: #d81b60; border-radius: 99px; padding: 0 10px; z-index: 3; animation: wobble 1s infinite; }
 .qp.leaving { opacity: 0; left: -140px !important; }
 .qp.more .hd { display: grid; place-items: center; font: 700 30px Fredoka; background: var(--ink); color: #fff; }
@@ -320,3 +320,11 @@ body.preview .sound-btn { display: none !important; }
 .toast img, .toast .ini { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; display: grid; place-items: center; font-size: 18px; }
 .toast .pt-lbl { font-size: 18px; color: var(--gold); }
 .pill .adds { font-size: 15px; background: #d81b60; color: #fff; border-radius: 99px; padding: 1px 7px; }
+
+/* ── Niveluri noi: creion, color (ramă de lemn), master (pop art, rama mare) ── */
+.board.mode-sketch .paper { background: #fbf8f0; }
+.board.framed.wood { padding: 22px; background: linear-gradient(135deg, #c98a52, #8a4f22 40%, #b5763f 60%, #6b3a17); box-shadow: 0 14px 30px rgba(0,0,0,.45), inset 0 0 0 4px #4a2610; }
+.wf.master { width: 168px; margin-top: -14px; z-index: 2; }
+.wf.master .fr { width: 168px; height: 168px; padding: 10px; }
+.wf.master::after { content: '👑'; position: absolute; top: -34px; left: 50%; right: auto; transform: translateX(-50%) rotate(0); font-size: 40px; animation: wobble 1.4s infinite; }
+.wf.master .nm { background: linear-gradient(90deg, #ff3b4e, #9b4dff); }

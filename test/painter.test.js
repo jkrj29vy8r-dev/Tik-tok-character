@@ -7,7 +7,7 @@ import path from 'node:path';
 import { Studio, displayName } from '../src/painter/studio.js';
 import { findColor, LINES } from '../src/painter/lines.js';
 
-const config = { tierTag: 10, tierPortrait: 100, tierLegend: 1000, likesPerSplash: 1000, idleAfterSec: 999 };
+const config = { tierColor: 10, tierPremium: 100, tierPopart: 1000, likesPerSplash: 1000, idleAfterSec: 999 };
 const quiet = { info() {}, warn() {}, error() {} };
 
 function makeStudio() {
@@ -20,14 +20,14 @@ function makeStudio() {
 const user = (n, avatar) => ({ userId: n, uniqueId: n, nickname: n, avatar });
 const gift = (n, coins, extra = {}) => ({ type: 'gift', user: user(n), giftName: 'Rose', count: 1, coins, streaking: false, ...extra });
 
-test('pragurile: 1 = schiță, 10 = graffiti, 100 = portret, 1000 = legendar', () => {
+test('pragurile: 1 = creion, 10 = color, 100 = premium, 1000 = pop art', () => {
   const { s } = makeStudio();
   assert.equal(s.tierFor(1), 'sketch');
   assert.equal(s.tierFor(9), 'sketch');
-  assert.equal(s.tierFor(10), 'tag');
-  assert.equal(s.tierFor(99), 'tag');
-  assert.equal(s.tierFor(100), 'portrait');
-  assert.equal(s.tierFor(1000), 'legend');
+  assert.equal(s.tierFor(10), 'color');
+  assert.equal(s.tierFor(99), 'color');
+  assert.equal(s.tierFor(100), 'premium');
+  assert.equal(s.tierFor(1000), 'popart');
   s.stop();
 });
 
@@ -36,7 +36,7 @@ test('primul gift începe imediat pictura, următorii stau la coadă', () => {
   s.handle(gift('ana', 100));
   s.handle(gift('dan', 1));
   assert.equal(s.current.job.person.name, 'Ana');
-  assert.equal(s.current.job.tier, 'portrait');
+  assert.equal(s.current.job.tier, 'premium');
   assert.equal(s.queue.length, 1);
   assert.ok(out.some((m) => m.kind === 'paint'));
   s.stop();
@@ -48,9 +48,9 @@ test('același om la coadă: monedele se adună și primește upgrade', () => {
   s.handle(gift('dan', 5));
   s.handle(gift('dan', 5));
   assert.equal(s.queue.length, 1);
-  assert.equal(s.queue[0].tier, 'tag');
+  assert.equal(s.queue[0].tier, 'color');
   s.handle(gift('dan', 95));
-  assert.equal(s.queue[0].tier, 'portrait');
+  assert.equal(s.queue[0].tier, 'premium');
   assert.ok(out.some((m) => m.kind === 'alert' && m.type === 'upgrade'));
   s.stop();
 });
@@ -60,7 +60,7 @@ test('combo (streak): se pictează o singură dată, la final', () => {
   s.handle(gift('ana', 3, { streaking: true, count: 3 }));
   assert.equal(s.current, null);
   s.handle(gift('ana', 12, { streaking: false, count: 12 }));
-  assert.equal(s.current.job.tier, 'tag');
+  assert.equal(s.current.job.tier, 'color');
   assert.equal(s.current.job.count, 12);
   assert.equal(s.queue.length, 0);
   s.stop();
@@ -133,9 +133,9 @@ test('borcanul cu gifturi: total pe live, cel mai generos și ultimul follower',
   s.stop();
 });
 
-test('trandafirii se adună pe tot live-ul până la portret (prag 30)', () => {
+test('trandafirii se adună pe tot live-ul până la premium (prag 30 în test)', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'meow-'));
-  const s = new Studio({ config: { ...config, tierPortrait: 30, tierLegend: 300 }, dataDir: dir, log: quiet });
+  const s = new Studio({ config: { ...config, tierPremium: 30, tierPopart: 300 }, dataDir: dir, log: quiet });
   const out = [];
   s.on('overlay', (m) => out.push(m));
   s.handle(gift('ana', 10)); // graffiti, pictat imediat
@@ -144,8 +144,8 @@ test('trandafirii se adună pe tot live-ul până la portret (prag 30)', () => {
   s.finish();
   assert.equal(s.progressOf('ana').n, 15);
   assert.ok(out.some((m) => m.kind === 'progress' && m.n === 15 && m.goal === 30));
-  s.handle(gift('ana', 15)); // 30 → portret deblocat
-  assert.equal(s.current.job.tier, 'portrait');
+  s.handle(gift('ana', 15)); // 30 → premium deblocat
+  assert.equal(s.current.job.tier, 'premium');
   assert.equal(s.progressOf('ana'), null); // contorul o ia de la zero
   assert.ok(out.some((m) => m.kind === 'alert' && /UNLOCKED/.test(m.text)));
   s.stop();
@@ -153,10 +153,23 @@ test('trandafirii se adună pe tot live-ul până la portret (prag 30)', () => {
 
 test('progresul se păstrează după restart în aceeași zi', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'meow-'));
-  const a = new Studio({ config: { ...config, tierPortrait: 30 }, dataDir: dir, log: quiet });
+  const a = new Studio({ config: { ...config, tierPremium: 30 }, dataDir: dir, log: quiet });
   a.handle(gift('dan', 7));
   a.stop();
-  const b = new Studio({ config: { ...config, tierPortrait: 30 }, dataDir: dir, log: quiet });
+  const b = new Studio({ config: { ...config, tierPremium: 30 }, dataDir: dir, log: quiet });
   assert.equal(b.progressOf('dan').n, 7);
   b.stop();
+});
+
+test('pop art: ajunge „Masterpiece of the day”, nu printre ramele mici', () => {
+  const { s } = makeStudio();
+  s.handle(gift('ana', 100));
+  s.finish();
+  s.handle(gift('dan', 1000));
+  s.finish();
+  assert.equal(s.stats.master.name, 'Dan');
+  assert.equal(s.stats.wall.length, 1);
+  assert.equal(s.stats.wall[0].name, 'Ana');
+  assert.equal(s.wallMessage().master.name, 'Dan');
+  s.stop();
 });

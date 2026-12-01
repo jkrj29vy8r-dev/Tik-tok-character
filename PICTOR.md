@@ -17,25 +17,26 @@ Al doilea personaj din proiect, separat de Vlad.exe, cu aceleași conexiuni la T
 
 ## 2. Schema: ce primește fiecare
 
-| Ce trimite omul | Ce face Meowcasso | Durată |
+**Toată lumea primește poza ei de profil.** Diferă doar cât de frumos e făcută:
+
+| Ce trimite omul | Ce primește | Durată |
 |---|---|---|
-| 🌹 **1 monedă** (Rose, GG, TikTok, Heart Me…) | **Schiță**: desenează chiar giftul (trandafir → trandafir, inimă → inimă, gogoașă → gogoașă) și semnează „for Maria”. La combo (×5 sau mai mult) desenează un buchet. | ~7 s |
-| 💎 **10–29 monede** (Perfume…) | **Graffiti**: îi scrie numele cu spray pe un zid de cărămidă, cu picături care curg, coroană și stele. | ~11 s |
-| 👑 **30 de monede strânse pe live** (o gogoașă, sau 30 de trandafiri în timp) | **Portretul**: îi pictează **poza de profil** tușă cu tușă, cu culori mai vii, apoi o pune în ramă de aur și o agață pe **Wall of Fame**. | ~20 s |
-| 🌈 **300+ monede** | **Legendar**: ramă curcubeu animată, confetti, coroană pe perete. | ~28 s |
+| ✏️ **1 monedă** (Rose…) | **Schiță în creion, alb-negru**: hașuri și contururi pe hârtie, semnată „~ Meowcasso”. | ~7 s |
+| 🎨 **10+ monede** | **Pictură color** cu pensula, în ramă de lemn. | ~12 s |
+| 👑 **99+ monede** (sau strânse pe live) | **Portret premium**: mai multe detalii, ramă de aur, plăcuță cu numele. Se agață pe **Wall of Fame**. | ~20 s |
+| 🌈 **299+ monede** | **POP ART ×4**: poza de 4 ori, în culori neon, cu ramă curcubeu și confetti. Apoi devine **„Masterpiece of the day”**: rama mare din mijlocul peretelui, cu coroană, până o întrece altcineva (sau până la miezul nopții). | ~26 s |
 
 ### Monedele se adună pe tot live-ul
 
-Fiecare om are pe ecran o bară, de exemplu **„15/30 👑”**. Fiecare gift îi dă desenul lui pe loc (schiță sau graffiti) și **îi umple bara**. Când ajunge la 30, apare **„PORTRAIT UNLOCKED!”**, pisica strigă „Every rose counted!”, iar următorul lui desen e portretul. Apoi bara o ia de la zero.
+Fiecare om are pe ecran o bară, de exemplu **„45/99 👑”**. Fiecare gift îi dă pe loc poza lui (schiță sau color) și **îi umple bara**. Când ajunge la 99, apare **„PREMIUM PORTRAIT UNLOCKED!”**, pisica strigă „Every rose counted!”, iar următorul lui desen e portretul. Apoi bara o ia de la zero.
 
 - Bara se vede sub omul din coadă, sub cel de pe scăunel și ca mesaj scurt în dreapta sus, după fiecare gift.
 - Progresul se păstrează până la miezul nopții, chiar dacă repornești programul.
 - Pisica **nu spune niciodată** „mai ai nevoie de X monede”. Bara doar arată progresul, iar omul decide singur.
-- **Sfat:** începe cu portretul la 30. Când coada e mereu lungă, urcă la 99–100 în `.env`.
 
-- Dacă omul e deja la coadă și mai trimite gifturi, desenele lui se unesc într-unul singur, care poate primi **UPGRADE** (de exemplu din schiță în graffiti).
+- Dacă omul e deja la coadă și mai trimite gifturi, desenele lui se unesc într-unul singur, care poate primi **UPGRADE** (de exemplu din schiță în creion în pictură color).
 - **Combo-urile** (de exemplu 20 de trandafiri la rând) se pictează o singură dată, ca un singur desen mare.
-- **Coada e în ordinea sosirii.** Când e lungă, schițele și graffiti-urile se pictează mai repede, ca să nu aștepte nimeni prea mult.
+- **Coada e în ordinea sosirii.** Când e lungă, schițele și picturile color se pictează mai repede, ca să nu aștepte nimeni prea mult.
 
 ### Gratuit (contează mult pentru reach)
 
@@ -66,7 +67,7 @@ Pragurile se schimbă din `.env` (vezi secțiunea 6).
 │ MEOWCASSO        🖼️ 12 painted  │
 │ LIVE PORTRAIT    🪣 ▓▓▓░ tap tap  │
 │  ★ WALL OF FAME ★  [🖼][🖼][🖼]…  │  ← ultimele 6 portrete
-│ 🌹1 Sketch 💎10 Graffiti 👑100 …  │  ← meniul
+│ ✏️1 Sketch 🎨10 Color 👑99 🌈299 │  ← meniul
 │ NOW PAINTING: Maria              │
 │ ┌──────────┐      /\_/\  🎨      │
 │ │ șevaletul│     ( o.o ) bereta  │  ← pisica pictează
@@ -83,7 +84,7 @@ Zona de jos rămâne liberă, ca să nu fie acoperită de chatul TikTok.
 
 ## 4. Vocea
 
-- În **engleză**, cu ton hype: *„Hold still, darling. I am painting your portrait!”*, *„STOP EVERYTHING! Bianca, this one gets the LEGENDARY golden frame!”*, *„TAP TAP POWER! The paint bucket exploded!”*
+- În **engleză**, cu ton hype: *„Hold still, darling. I am painting your portrait!”*, *„STOP EVERYTHING! Bianca, you are getting the POP ART masterpiece!”*, *„TAP TAP POWER! The paint bucket exploded!”*
 - E **vocea neuronală Microsoft** (gratuită, fără cheie), aceeași tehnologie ca vocea AI a lui Vlad. **Rostește numele fiecărui om.**
 - Implicit e vocea `en-US-AndrewMultilingualNeural`, puțin mai rapidă și mai sus decât normal. Alte variante: `en-US-BrianMultilingualNeural` sau `en-US-EmmaMultilingualNeural` (voce de femeie).
 - Replicile sunt în `src/painter/lines.js`. Le poți schimba, dar respectă regula de aur de mai jos.
@@ -128,9 +129,9 @@ Căsuța de diagnostic din panou arată ce sursă merge și când a venit ultimu
 ## 6. Setări (`.env`)
 
 ```
-PAINTER_TIER_TAG=10            # de la câte monede e graffiti
-PAINTER_TIER_PORTRAIT=30       # câte monede strânse pe live dau portret
-PAINTER_TIER_LEGEND=300        # de la câte monede e legendar
+PAINTER_TIER_COLOR=10          # de la câte monede e pictură color
+PAINTER_TIER_PREMIUM=99        # câte monede (strânse pe live) dau portret premium
+PAINTER_TIER_POPART=299        # de la câte monede e pop art + Masterpiece of the day
 PAINTER_TAPS_PER_SPLASH=1000   # câte tap-uri umplu găleata
 PAINTER_VOICE=en-US-AndrewMultilingualNeural   # „off” = doar subtitrare
 PAINTER_VOICE_PITCH=+6%
@@ -167,7 +168,7 @@ Am verificat ce publică TikTok despre LIVE. Ghidurile de monetizare din mai 202
 1. **Titlul live-ului:** „I paint YOUR profile picture 🎨 LIVE” sau „Drawing everyone in chat 🐱🎨”. Oamenii intră ca să vadă dacă îi pictezi și pe ei.
 2. **Primele 3 secunde contează:** pe șevalet se pictează mereu ceva, deci cine dă scroll vede mișcare.
 3. **Comentariile ridică live-ul în algoritm:** întreabă des „Type your favorite color!” și „Where are you from?” (le spune și pisica singură).
-4. **Clipuri = pâlnia de oameni noi:** înregistrează în OBS fiecare portret legendar și postează-l ca video scurt: „I painted a stranger's profile picture LIVE 🎨”. Dezvăluirea finală, cu rama de aur, e momentul perfect.
+4. **Clipuri = pâlnia de oameni noi:** înregistrează în OBS fiecare pop art ×4 și portret premium și postează-l ca video scurt: „I painted a stranger's profile picture LIVE 🎨”. Dezvăluirea finală, cu rama de aur, e momentul perfect.
 5. **Aceeași oră în fiecare zi**, live-uri de 1–2 ore.
 6. **Hashtaguri:** #art #painting #livepainting #catsoftiktok #portrait #fyp.
 7. **Wall of Fame rămâne de la un live la altul:** „Your portrait could be on the wall tomorrow” e un motiv să revină.

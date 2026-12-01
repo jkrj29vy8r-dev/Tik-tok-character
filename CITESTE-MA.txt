@@ -38,9 +38,9 @@ Detalii complete: README.md si CHARACTER.md
 
 MEOWCASSO - PISICA-PICTOR (personaj nou, in engleza)
 ====================================================
-Picteaza oamenii de pe live: 1 moneda = schita, 10+ = numele in graffiti,
-30 strinse pe live (si din trandafiri) = poza de profil pictata pe Wall of Fame,
-300+ = portret legendar. Pragurile se schimba in .env (PAINTER_TIER_...).
+Picteaza poza de profil a fiecaruia: 1 moneda = schita in creion (alb-negru),
+10+ = pictura color, 99+ (strinse pe live, si din trandafiri) = portret premium cu rama de aur
+pe Wall of Fame, 299+ = POP ART x4 + Masterpiece of the day. Pragurile: .env (PAINTER_TIER_...).
    TEST: dublu-click pe  6-Pictor-TEST.bat   -> panoul: http://localhost:3001/control
    LIVE: dublu-click pe  7-Pictor-LIVE.bat   -> in OBS: Browser -> http://localhost:3001/overlay , 1080 x 1920
 Vocea (engleza) e gratuita (Microsoft). Merge si in paralel cu Vlad (Vlad e pe 3000, pictorul pe 3001).

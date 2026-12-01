@@ -14,9 +14,9 @@ const env = process.env;
 const config = {
   ...base,
   port: num(env.PAINTER_PORT, 3001),
-  tierTag: num(env.PAINTER_TIER_TAG, 10),
-  tierPortrait: num(env.PAINTER_TIER_PORTRAIT, 30),
-  tierLegend: num(env.PAINTER_TIER_LEGEND, 300),
+  tierColor: num(env.PAINTER_TIER_COLOR, 10),
+  tierPremium: num(env.PAINTER_TIER_PREMIUM, 99),
+  tierPopart: num(env.PAINTER_TIER_POPART, 299),
   likesPerSplash: Math.max(50, num(env.PAINTER_TAPS_PER_SPLASH, 1000)),
   idleAfterSec: num(env.PAINTER_IDLE_AFTER_SEC, 14),
   voiceName: env.PAINTER_VOICE || 'en-US-AndrewMultilingualNeural',
@@ -42,7 +42,7 @@ const studio = new Studio({ config, voice, dataDir: simMode ? path.join(config.d
 
 studio.on('log', (e) => log.info(e.kind === 'speech' ? `🎨🐱 ${e.voice ? '' : '[fără voce] '}${e.text}` : e.text));
 log.info(`[voce] ${voice ? `${config.voiceName} (Microsoft, gratuit)` : 'oprită (PAINTER_VOICE=off) — doar subtitrare'}`);
-log.info(`[praguri] schiță < ${config.tierTag} ≤ graffiti < ${config.tierPortrait} ≤ portret < ${config.tierLegend} ≤ legendar · splash la ${config.likesPerSplash} tap-uri`);
+log.info(`[praguri] schiță creion < ${config.tierColor} ≤ color < ${config.tierPremium} ≤ premium < ${config.tierPopart} ≤ pop art · splash la ${config.likesPerSplash} tap-uri`);
 
 // Simulatorul (test): oameni inventați, cu fețe desenate, gifturi, tap-tap, culori în chat.
 let sim = null;
